@@ -8,11 +8,17 @@ namespace DungeonMaster.Scripts
         [SerializeField] protected string upgradeName;
         [SerializeField] protected Sprite upgradeIcon;
         [TextArea] [SerializeField] protected string upgradeDescription;
-        
+        [SerializeField] protected float bonusValue;
+        [SerializeField] protected int maxStacks;
+        [SerializeField] protected Sprite buttonIcon;
+
         public string UpgradeName => upgradeName;
         public Sprite UpgradeIcon => upgradeIcon;
         public string UpgradeDescription => upgradeDescription;
+        public int MaxStacks => maxStacks;
 
-        public abstract void Apply(PlayerController playerController); 
+        public Sprite ButtonIcon => buttonIcon;
+
+        public abstract void Apply(PlayerController playerController);
     }
 }

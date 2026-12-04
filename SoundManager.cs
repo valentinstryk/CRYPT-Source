@@ -5,30 +5,45 @@ namespace DungeonMaster.Scripts
 {
     public class SoundManager : MonoBehaviour
     {
-        [SerializeField] private AudioSource sourceFxObject;
+        [SerializeField] private AudioSource SFX;
+        [SerializeField] private AudioSource Music;
+        [SerializeField] private AudioSource Sounds3D;
+
+        [SerializeField] private SoundCollection soundCollection;
         public static SoundManager Instance;
+        private AudioClip musicClip;
+        
+        public SoundCollection SoundCollection => soundCollection;
+
+        private int currentClip = 1;
 
         void Awake()
         {
             Instance = this;
+            PlayMusicSound();
         }
 
 
-        public void PlayFxSound(AudioClip clip, float volume)
+        public void PlayFxSound(AudioClip clip)
         {
-            StartCoroutine(PlaySfxCoroutine(clip, volume));
+            SFX.PlayOneShot(clip);
         }
 
-
-        IEnumerator PlaySfxCoroutine(AudioClip clip, float volume)
+        public void PlayMusicSound()
         {
-            AudioSource source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.clip = clip;
-            source.volume = volume;
-            source.Play();
-            yield return new WaitForSeconds(clip.length);
-            Destroy(source);
+            Debug.Log("Music");
+            Music.Play();
         }
+
+        public void UpgradeMusicTier()
+        {
+            if (currentClip == 4) return;
+            musicClip = soundCollection.Music[currentClip++];
+            Music.clip = musicClip;
+            Music.Play();
+        }
+
+        void OnEnable() => UpgradeManager.UpgradeClosed += UpgradeMusicTier;
+        void OnDisable() => UpgradeManager.UpgradeClosed -= UpgradeMusicTier;
     }
 }

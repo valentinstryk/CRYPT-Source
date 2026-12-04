@@ -1,101 +1,146 @@
-﻿using DungeonMaster.Scripts.StateMachine;
+﻿using System;
+using System.Collections.Generic;
+using DungeonMaster.Scripts.StateMachine;
 using UnityEngine;
 using UnityEngine.Pool;
+using Random = UnityEngine.Random;
+
+// ReSharper disable MemberCanBeProtected.Global
+// ReSharper disable MemberCanBePrivate.Global
 
 namespace DungeonMaster.Scripts
 {
-    public abstract class Enemy : MonoBehaviour
+    public abstract class Enemy : Attackable
+
     {
-        public PlayerHealth playerHealth;
-        public PlayerMovement playerMovement;
-        public PlayerDash dash;
-        public PlayerCoins coins;
+        protected PlayerController PlayerController;
+        [SerializeField] protected EnemyDescription desc;
 
-        protected int Hp;
-        protected int MaxHp = 100;
-        public float Speed = 1f;
-        protected Rigidbody rb;
-        public float movementRange = 0.3f;
-        public float aggroRadius;
-        public int damage;
-        public bool isAlive = true;
-        public float attackCooldown;
+        [Header("Enemy Description")]
+        protected int CurrentHp;
+        public int CurrentMaxHp { get; protected set; }
+        public float CurrentSpeed { get; protected set; }
+        public float CurrentMovementRange { get; protected set; }
+        public float CurrentAggroRadius { get; protected set; }
+        public int CurrentDamage { get; protected set; }
+        public float CurrentAttackCooldown { get; protected set; }
+        public float CurrentAttackSpeed { get; protected set; }
+        public int CurrentCoinDropAmount { get; protected set; }
 
-        public Animator animator;
+
+        [Header("Enemy Conditions")]
+        public bool CanAttack { get; private set; }
+        public bool IsAlive { get; protected set; }
         public bool playerEnteredRoom;
         public bool isBoss;
-        public bool canAttack = true;
 
-        
+
+        public Animator animator;
+
+
+        public Rigidbody Rb { get; private set; }
         public GameObject coinEffect;
         public SoundCollection soundCollection;
-        public int coinAmount = 3;
 
-        public EnemyStateManager StateMachine { get; set; }
-        public EnemyPatrollingState PatrollingState { get; set; }
-        public EnemyChaseState ChaseState { get; set; }
-        public EnemyAttackingState AttackingState { get; set; }
+        // ReSharper disable once MemberCanBeProtected.Global
+        public EnemyPatrollingState PatrollingState { get; private set; }
+        public EnemyStateManager StateMachine { get; private set; }
+        public EnemyChaseState ChaseState { get; private set; }
+        public EnemyAttackingState AttackingState { get; private set; }
+
+        [SerializeField] protected AudioSource enemySource;
 
 
-        protected void Awake()
+        public static event Action<int> OnEnemyDeath;
+        public static event Action<int> EnemyHit;
+
+
+        protected virtual void Awake()
         {
-            StateMachine = gameObject.AddComponent<EnemyStateManager>();
-            PatrollingState = new EnemyPatrollingState(this, StateMachine);
-            ChaseState = new EnemyChaseState(this, StateMachine);
-            AttackingState = new EnemyAttackingState(this, StateMachine);
+            CurrentMaxHp = desc.BaseMaxHp;
+            CurrentHp = CurrentMaxHp;
+            CurrentSpeed = desc.BaseSpeed;
+            CurrentMovementRange = desc.BaseMovementRange;
+            CurrentAggroRadius = desc.BaseAggroRadius;
+            CurrentDamage = desc.BaseDamage;
+            CurrentAttackCooldown = desc.BaseAttackCooldown;
+            CurrentAttackSpeed = desc.BaseAttackSpeed;
+            CurrentCoinDropAmount = desc.CoinDropAmount;
+            isBoss = desc.IsBoss;
 
-            coins = FindFirstObjectByType<PlayerCoins>();
-            rb = GetComponent<Rigidbody>();
-            playerHealth = FindFirstObjectByType<PlayerHealth>();
-            playerMovement = FindFirstObjectByType<PlayerMovement>();
-            dash = FindFirstObjectByType<PlayerDash>();
+            IsAlive = true;
+            CanAttack = true;
+
+            PlayerController = FindFirstObjectByType<PlayerController>();
+
+            StateMachine = gameObject.AddComponent<EnemyStateManager>();
+            PatrollingState = new EnemyPatrollingState(this, StateMachine, PlayerController);
+            ChaseState = new EnemyChaseState(this, StateMachine, PlayerController);
+            AttackingState = new EnemyAttackingState(this, StateMachine, PlayerController);
+
+            animator = GetComponentInChildren<Animator>();
+            Rb = GetComponentInParent<Rigidbody>();
+            enemySource = GetComponentInParent<AudioSource>();
+
+            CurrentAttackCooldown = Random.Range(CurrentAttackCooldown - 1.5f, CurrentAttackCooldown + 1.5f);
         }
 
-        public virtual void GetDamage(int damage)
+        private void OnEnable()
         {
-            Hp -= damage;
+            RoomBehaviour.PlayerEnteredRoom += UpdateEnemyStatus;
+        }
+
+        private void OnDisable()
+        {
+            RoomBehaviour.PlayerEnteredRoom -= UpdateEnemyStatus;
+        }
+
+        public virtual void GetDamage(int value)
+        {
+            CurrentHp -= value;
+            EnemyHit?.Invoke(value);
             animator.SetTrigger("Hitted");
-            Debug.Log(Hp);
-            if (Hp <= 0)
+            if (CurrentHp <= 0)
             {
                 Die();
             }
         }
 
-        public virtual void Attack()
+        public struct InitParameters
         {
-            if (dash.hitImmune) return;
-            GameUIManager.Instance.TriggerHitIndication();
-            playerHealth._hp -= damage;
-            playerHealth.slider.value = playerHealth._hp;
-            playerHealth.text.text = playerHealth.slider.value.ToString();
-        }
+            public float AtSpeed;
+            public float PrjSpeed;
+            public float MvSpeed;
+            public float DashDistance;
 
-        protected virtual void Die()
-        {
-            Destroy(gameObject);
-        }
-
-        protected virtual void DieEffects()
-        {
-            coins.playerCoinAmount += Random.Range(10, 20);
-            Instantiate(coinEffect, transform.position, transform.rotation);
-        }
-
-        void Update()
-        {
-            if (Input.GetKeyDown(KeyCode.LeftAlt))
+            public InitParameters(float mvSpeed, float atSpeed, float prjSpeed, float dashDistance)
             {
-                playerEnteredRoom = !playerEnteredRoom;
+                MvSpeed = mvSpeed;
+                AtSpeed = atSpeed;
+                PrjSpeed = prjSpeed;
+                DashDistance = dashDistance;
             }
         }
 
-        public virtual void MoveToPlayer(Vector3 velocity)
+        public abstract void Attack();
+
+
+        protected abstract void Die();
+
+        protected virtual void DieEffects()
         {
-            rb.linearVelocity = velocity;
+            var randomCoinAmount = Random.Range(0, CurrentCoinDropAmount);
+            OnEnemyDeath?.Invoke(randomCoinAmount);
+            Instantiate(coinEffect, transform.position, transform.rotation);
         }
 
-        public virtual void EnemyRotation(Vector3 direction)
+
+        public void Move(Vector3 velocity)
+        {
+            Rb.linearVelocity = velocity;
+        }
+
+        public void EnemyRotation(Vector3 direction)
         {
             direction.y = 0;
 
@@ -103,31 +148,41 @@ namespace DungeonMaster.Scripts
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
 
-            Quaternion newRotation = Quaternion.RotateTowards(rb.rotation, targetRotation, 360f * Time.deltaTime);
+            Quaternion newRotation = Quaternion.RotateTowards(Rb.rotation, targetRotation, 360f * Time.deltaTime);
 
-            rb.MoveRotation(newRotation);
+            Rb.MoveRotation(newRotation);
         }
 
-        public virtual bool CheckAnimationStatus()
+        public bool CheckAnimationStatus()
         {
-            bool isAnimating = false;
             AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-            if (stateInfo.IsName("Attacking")) isAnimating = true;
-            if (stateInfo.IsName("Rage")) isAnimating = true;
-            if (stateInfo.IsName("Reaction")) isAnimating = true;
-            if (animator.IsInTransition(0)) isAnimating = true;
-            return isAnimating;
+            return stateInfo.IsTag("Busy") || animator.IsInTransition(0);
         }
 
         public virtual void ResetEnemyState()
         {
+            if (transform.TryGetComponent<EnemyRagdoll>(out var ragdoll)) ragdoll.DisableRagdoll();
+            Rb.isKinematic = false;
             playerEnteredRoom = false;
-            isAlive = true;
-            canAttack = true;
-            Hp = MaxHp;
+            IsAlive = true;
+            CanAttack = true;
+            CurrentHp = CurrentMaxHp;
+        }
+
+        public void StopAction()
+        {
+            if (Rb.isKinematic) return;
+            Rb.angularVelocity = Vector3.zero;
+            Move(Vector3.zero);
+            EnemyRotation(Vector3.zero);
+        }
+
+        private void UpdateEnemyStatus(bool flag)
+        {
+            playerEnteredRoom = flag;
         }
 
 
-        public abstract void Init(IObjectPool<Enemy> pool, Vector3 position);
+        public abstract void Init(IObjectPool<Enemy> pool, Vector3 position, InitParameters parameters);
     }
 }

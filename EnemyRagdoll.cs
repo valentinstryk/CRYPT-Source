@@ -65,7 +65,7 @@ namespace DungeonMaster.Scripts
                 c.isTrigger = true;
             }
 
-            transform.GetComponent<Enemy>().canAttack = true;
+            //transform.GetComponent<Enemy>().CanAttack = true;
             currentRigidBody.isKinematic = false;
             animator.enabled = true;
             animator.avatar = avatar;
@@ -85,7 +85,7 @@ namespace DungeonMaster.Scripts
                 c.isTrigger = false;
             }
 
-
+            currentRigidBody.isKinematic = true;
             animator.enabled = false;
             animator.avatar = null;
             StartCoroutine(RagdollRoutine());
@@ -93,7 +93,7 @@ namespace DungeonMaster.Scripts
 
         IEnumerator RagdollRoutine()
         {
-            yield return new WaitForSeconds(2);
+            yield return new WaitForSeconds(1.5f);
             _enemyPosition = enemyAnchor.transform.position;
             DisableRagdoll();
         }

@@ -5,22 +5,22 @@ namespace DungeonMaster.Scripts
 {
     public class PlayerCam : MonoBehaviour
     {
-        public float sensX;
-        public float sensY;
-        public Transform playerOrientation;
-        public float xRotation;
-        public float yRotation;
+        [SerializeField] public float sensX;
+        [SerializeField] public float sensY;
+        [SerializeField] public Transform playerOrientation;
+        [SerializeField] public float xRotation;
+        [SerializeField] public float yRotation;
+        [SerializeField] private bool _canRotate = true;
 
-
-        void Start()
+        private void Start()
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-            
         }
 
-        void Update()
+        private void Update()
         {
+            if (!_canRotate) return;
             var camX = Input.GetAxisRaw("Mouse X") * Time.deltaTime * sensX;
             var camY = Input.GetAxisRaw("Mouse Y") * Time.deltaTime * sensY;
             yRotation += camX;
@@ -28,7 +28,14 @@ namespace DungeonMaster.Scripts
             xRotation = Mathf.Clamp(xRotation, -90f, 90f);
             transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
             playerOrientation.rotation = Quaternion.Euler(0, yRotation, 0);
-            
         }
+
+        private void BlockRotate()
+        {
+            _canRotate = false;
+        }
+
+        private void OnEnable() => PlayerHealth.PlayerDied += BlockRotate;
+        private void OnDisable() => PlayerHealth.PlayerDied -= BlockRotate;
     }
 }

@@ -12,7 +12,8 @@ namespace DungeonMaster.Scripts.StateMachine
         private float _currentTimer = 5f;
         private bool _isWaiting = false;
 
-        public EnemyPatrollingState(Enemy enemy, EnemyStateManager manager) : base(enemy, manager)
+        public EnemyPatrollingState(Enemy enemy, EnemyStateManager manager, PlayerController playerController) : base(
+            enemy, manager, playerController)
         {
         }
 
@@ -26,24 +27,25 @@ namespace DungeonMaster.Scripts.StateMachine
 
         public override void UpdateState()
         {
-            if (!_isWaiting)
+            base.UpdateState();
+            if (!_isWaiting && !enemy.Rb.isKinematic)
             {
                 _direction = _targetPos - enemy.transform.position;
                 _direction.y = 0;
                 enemy.EnemyRotation(_direction);
-                enemy.MoveToPlayer(_direction.normalized * 3f);
+                enemy.Move(_direction.normalized * enemy.CurrentMovementRange);
                 if (_direction.sqrMagnitude < 0.02f)
                 {
-                    enemy.MoveToPlayer(Vector3.zero);
+                    enemy.Move(Vector3.zero);
 
                     _targetPos = GetRandomPointInCircle();
                     _isWaiting = true;
                     _currentTimer = 5f;
                 }
             }
-            else
+            else if (_isWaiting && !enemy.Rb.isKinematic)
             {
-                enemy.MoveToPlayer(Vector3.zero);
+                enemy.Move(Vector3.zero);
 
                 _currentTimer -= Time.deltaTime;
 
@@ -53,9 +55,15 @@ namespace DungeonMaster.Scripts.StateMachine
                 }
             }
 
-            if (enemy.playerEnteredRoom)
+            if (enemy.isBoss && enemy.playerEnteredRoom)
             {
-                if (enemy.isBoss) enemy.animator.SetTrigger("Rage");
+                var boss = (Boss)enemy;
+                boss.animator.SetTrigger("Rage");
+                enemy.StateMachine.SwitchState((boss.BossAttacking));
+            }
+
+            else if (enemy.playerEnteredRoom)
+            {
                 enemy.StateMachine.SwitchState(enemy.ChaseState);
             }
         }
@@ -67,7 +75,7 @@ namespace DungeonMaster.Scripts.StateMachine
 
         private Vector3 GetRandomPointInCircle()
         {
-            Vector2 randomPoint = UnityEngine.Random.insideUnitCircle * enemy.movementRange;
+            Vector2 randomPoint = UnityEngine.Random.insideUnitCircle * enemy.CurrentMovementRange;
 
             return new Vector3(_startPos.x + randomPoint.x, _startPos.y, _startPos.z + randomPoint.y);
         }

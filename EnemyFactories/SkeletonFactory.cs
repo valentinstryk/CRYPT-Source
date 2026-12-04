@@ -16,9 +16,9 @@ namespace DungeonMaster.Scripts
         public List<Enemy> activeSkeletons;
 
 
-        void Awake()
+        protected override void Awake()
         {
-            Instance = this;
+            base.Awake();
             _skeletonPool = new ObjectPool<Enemy>(
                 createFunc: () => Instantiate(skeletonPrefab, transform),
                 actionOnGet: (skeleton) =>
@@ -44,9 +44,12 @@ namespace DungeonMaster.Scripts
             enemy.transform.position = position;
             Physics.SyncTransforms();
             enemy.ResetEnemyState();
-            enemy.Init(_skeletonPool, position);
+            enemy.Init(_skeletonPool, position, MyMultiplier);
             return enemy;
         }
+
+        
+
 
         public override void DestroyMobs()
         {
@@ -63,5 +66,6 @@ namespace DungeonMaster.Scripts
 
             activeSkeletons.Clear();
         }
+        
     }
 }

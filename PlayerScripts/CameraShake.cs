@@ -26,7 +26,7 @@ namespace DungeonMaster.Scripts
             _startPos = playerCamera.localPosition;
         }
 
-        void Update()
+        void FixedUpdate()
         {
             if (!isEnabled) return;
             CheckMotion();

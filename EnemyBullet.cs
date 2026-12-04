@@ -1,14 +1,17 @@
 ﻿using System;
 using System.Collections;
+
 using UnityEngine;
 using UnityEngine.Pool;
 
 namespace DungeonMaster.Scripts
 {
-    public class EnemyBullet : MonoBehaviour
+    public class EnemyBullet : Attackable
     {
         private IObjectPool<EnemyBullet> enemyPool;
         private bool damageDisabled = false;
+        private Ghost _ghostSource;
+        [SerializeField] private LayerMask layerMask;
 
         public IObjectPool<EnemyBullet> EnemyPool
         {
@@ -17,35 +20,22 @@ namespace DungeonMaster.Scripts
 
         void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponent<PlayerHealth>() == true && !damageDisabled) 
+            if (other.GetComponent<PlayerHealth>() == true)
             {
-                Debug.Log(other.gameObject.name);
-                other.GetComponent<PlayerHealth>()._hp -= 1;
-                other.GetComponent<PlayerHealth>().slider.value = other.GetComponent<PlayerHealth>()._hp;
-                other.GetComponent<PlayerHealth>().text.text =
-                    other.GetComponent<PlayerHealth>().slider.value.ToString();
                 enemyPool.Release(this);
-                GameUIManager.Instance.TriggerHitIndication();
+                PlayerHit(_ghostSource.CurrentDamage);
             }
-            
-            else if (other.CompareTag("Walls"))
+
+            else if ((layerMask.value & (1 << other.gameObject.layer)) != 0)
             {
                 enemyPool.Release(this);
             }
         }
 
-        void DisableDamage()
+      
+        public void SetSource(Ghost ghost)
         {
-            damageDisabled = true;
+            _ghostSource = ghost;
         }
-
-        void EnableDamage()
-        {
-            damageDisabled = false;
-        }
-
-        void OnEnable() => PlayerDash.playerDashed += DisableDamage;
-        void OnDisable() => PlayerDash.playerDashed +=  EnableDamage;
-
     }
 }

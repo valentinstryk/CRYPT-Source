@@ -9,7 +9,8 @@ namespace DungeonMaster.Scripts.StateMachine
         public Vector3 offset;
         public float lastOffsetTime;
 
-        public EnemyChaseState(Enemy enemy, EnemyStateManager manager) : base(enemy, manager)
+        public EnemyChaseState(Enemy enemy, EnemyStateManager manager, PlayerController playerController) : base(enemy,
+            manager, playerController)
         {
             player = GameObject.FindFirstObjectByType<PlayerMovement>();
         }
@@ -17,19 +18,14 @@ namespace DungeonMaster.Scripts.StateMachine
         public override void EnterState()
         {
             _startPos = player.transform.position;
-            Debug.Log("Hello From Chase State");
         }
 
         public override void UpdateState()
         {
-            if (enemy.CheckAnimationStatus() || !enemy.isAlive) return;
-
-
+            base.UpdateState();
             var playerDirection = player.transform.position - enemy.transform.position;
 
             playerDirection.y = 0f;
-
-            enemy.EnemyRotation(playerDirection);
 
 
             if (Time.time - lastOffsetTime > 1.5f)
@@ -43,27 +39,18 @@ namespace DungeonMaster.Scripts.StateMachine
             moveDirection.y = 0;
 
 
-            if (enemy.isBoss)
-            {
-                enemy.MoveToPlayer(playerDirection.normalized * enemy.Speed);
-            }
+            enemy.Move(moveDirection.normalized * enemy.CurrentSpeed);
+            enemy.EnemyRotation(playerDirection);
 
-            else
+            if (checkDistance <= enemy.CurrentAggroRadius)
             {
-                enemy.MoveToPlayer(moveDirection.normalized * enemy.Speed);
-            }
-
-            var checkDistance = Vector3.Distance(enemy.transform.position, player.transform.position);
-            if (checkDistance <= enemy.aggroRadius)
-            {
-                Debug.Log("Я в зоне удара");
                 enemy.StateMachine.SwitchState(enemy.AttackingState);
             }
         }
 
         void GenerateNewOffset()
         {
-            var randomPoint = Random.insideUnitCircle.normalized * Random.Range(1f, 3f);
+            var randomPoint = Random.insideUnitCircle.normalized * Random.Range(1f, 1.5f);
             offset = new Vector3(randomPoint.x, 0, randomPoint.y);
             lastOffsetTime = Time.time;
         }

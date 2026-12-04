@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 namespace DungeonMaster.Scripts
 {
@@ -7,21 +8,25 @@ namespace DungeonMaster.Scripts
         void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponent<EnemyRagdoll>()) return;
-            Debug.Log(other.gameObject.name);
             var r = other.gameObject.GetComponent<Rigidbody>();
             other.gameObject.GetComponent<EnemyRagdoll>().EnableRagdoll();
-            other.gameObject.GetComponent<Enemy>().canAttack = false;
             r.AddForce(-r.linearVelocity * 500, ForceMode.Impulse);
-            
+            StartCoroutine(DestroyMissile());
         }
 
-       /* void OnCollisionEnter(Collision collision)
+        IEnumerator DestroyMissile()
         {
-            if (!collision.gameObject.CompareTag("Enemy")) return;
-            Debug.Log("Я столкнулся с" + collision.gameObject.name);
-            var r = collision.gameObject.GetComponent<Rigidbody>();
-            r.AddForce(-r.linearVelocity * 1000, ForceMode.Impulse); 
+            yield return new WaitForSeconds(1.5f);
+            Destroy(gameObject);
         }
-        */
+
+        /* void OnCollisionEnter(Collision collision)
+         {
+             if (!collision.gameObject.CompareTag("Enemy")) return;
+             Debug.Log("Я столкнулся с" + collision.gameObject.name);
+             var r = collision.gameObject.GetComponent<Rigidbody>();
+             r.AddForce(-r.linearVelocity * 1000, ForceMode.Impulse);
+         }
+         */
     }
 }

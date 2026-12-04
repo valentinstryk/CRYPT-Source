@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using DungeonMaster.Scripts;
+using JetBrains.Annotations;
 using UnityEngine;
 
 public class RoomBehaviour : MonoBehaviour
@@ -12,10 +14,9 @@ public class RoomBehaviour : MonoBehaviour
     public HashSet<Enemy> enemies = new();
     public bool roomCleared = false;
     public bool isTreasureRoom = false;
-    public int treasureRoomsCount = 0;
-    public float nextTimeToCheck = 10f;
-    public float zeroTimer = 0;
     public bool canSpawn = false;
+
+    public static event Action<bool> PlayerEnteredRoom;
 
 
     public virtual void UpdateRoom(bool[] openedEntrances)
@@ -38,18 +39,25 @@ public class RoomBehaviour : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             visitedByPlayer = true;
+           // PlayerEnteredRoom?.Invoke(visitedByPlayer);
         }
 
 
         if (other.GetComponent<Enemy>() == true)
         {
             enemies.Add(other.gameObject.GetComponent<Enemy>());
-            Debug.Log(gameObject.name + enemies.Count);
         }
     }
 
     void OnTriggerExit(Collider other)
     {
+        if (other.CompareTag("Player"))
+        {
+            visitedByPlayer = false;
+           // PlayerEnteredRoom?.Invoke(visitedByPlayer);
+        }
+
+
         if (other.TryGetComponent<Enemy>(out var enemy))
         {
             enemies.Remove(enemy);
@@ -106,19 +114,20 @@ public class RoomBehaviour : MonoBehaviour
         }
     }
 
-    public IEnumerator Timer()
+    private IEnumerator Timer()
     {
         canSpawn = false;
         yield return new WaitForSeconds(2f);
         canSpawn = true;
     }
 
-    void ResetRoomStatus()
+    private void ResetRoomStatus()
     {
         canSpawn = false;
         roomCleared = false;
         visitedByPlayer = false;
     }
+
 
     void OnEnable() => Portal.NewLevel += ResetRoomStatus;
 

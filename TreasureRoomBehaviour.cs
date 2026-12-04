@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace DungeonMaster.Scripts
 {
@@ -7,11 +9,28 @@ namespace DungeonMaster.Scripts
     {
         public GameObject[] merchants;
         public List<GameObject> activeMerchants = new List<GameObject>();
+        public bool playerEnteredTreasureRoom = false;
+        public static event Action<bool> PlayerVisited;
 
         void Awake()
         {
             isTreasureRoom = true;
-            treasureRoomsCount++;
+        }
+
+        void OnTriggerEnter(Collider other)
+        {
+            if (!other.GetComponentInParent<PlayerController>()) return;
+            visitedByPlayer = true;
+            playerEnteredTreasureRoom = true;
+            PlayerVisited?.Invoke(playerEnteredTreasureRoom);
+        }
+
+        void OnTriggerExit(Collider other)
+        {
+            if (!other.GetComponentInParent<PlayerController>()) return;
+            visitedByPlayer = false;
+            playerEnteredTreasureRoom = false;
+            PlayerVisited?.Invoke(playerEnteredTreasureRoom);
         }
 
         public override void UpdateRoom(bool[] openedEntrances)

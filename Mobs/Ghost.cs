@@ -1,85 +1,138 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.Pool;
 
 namespace DungeonMaster.Scripts
 {
-    public class Ghost : Enemy
+    public class Ghost : Enemy, IRange
     {
-        public EnemyBullet enemyBullet;
-        public Transform enemyFirePoint;
+        #region Fields
+        [Header("ProjectilePool")]
         private IObjectPool<EnemyBullet> _enemyBullets;
-        private IObjectPool<Enemy> _enemyPool;
+        [SerializeField] private EnemyBullet enemyBullet;
+        [SerializeField] private Transform enemyFirePoint;
         [SerializeField] private int maxSize;
         [SerializeField] private int defaultCapacity;
-        public bool isHitted = false;
-        public float enemyProjectileSpeed;
-
         [SerializeField] private bool collectionCheck = true;
 
-        void Awake()
+        [Header("Basic")]
+        private IObjectPool<Enemy> _enemyPool;
+        private float _baseProjSpeed;
+        [field: SerializeField] public float enemyProjectileSpeed { get; set; }
+
+
+        [Header("Conditions")]
+        private bool _timerStarted;
+        private float _startTime;
+        private bool _readyToAttack = false;
+        
+        #endregion
+
+
+        #region UnityMethods
+
+        protected override void Awake()
         {
             base.Awake();
 
+            _baseProjSpeed = enemyProjectileSpeed;
             _enemyBullets = new ObjectPool<EnemyBullet>(EnemyBulletCreation, OnEnemyBulletActive, OnEnemyBulletRelease,
                 OnEnemyBulletDestroy, collectionCheck, defaultCapacity, maxSize);
         }
 
         void Start()
         {
-            movementRange = 3f;
-            damage = 1;
-            aggroRadius = 9f;
-            MaxHp = 70;
-            Hp = MaxHp;
             StateMachine.Initialize(PatrollingState);
         }
 
         void Update()
         {
             CheckGround();
-            StateMachine.CurrentEnemyState.UpdateState();
+            StateMachine.CurrentEnemyState.EnemyAction();
+
+            if (playerEnteredRoom && IsAlive && !_timerStarted)
+            {
+                StartCoroutine(StartImmune());
+            }
         }
 
-        EnemyBullet EnemyBulletCreation()
+        #endregion
+
+
+        #region Pool
+
+        private EnemyBullet EnemyBulletCreation()
         {
-            EnemyBullet eBullet = Instantiate(enemyBullet, enemyFirePoint.position, Quaternion.identity);
+            EnemyBullet eBullet = Instantiate(enemyBullet, enemyFirePoint.position, Quaternion.identity, transform);
             eBullet.EnemyPool = _enemyBullets;
+            eBullet.SetSource(this);
             return eBullet;
         }
 
-        void OnEnemyBulletActive(EnemyBullet bullet)
+        private void OnEnemyBulletActive(EnemyBullet bullet)
         {
             bullet.gameObject.SetActive(true);
         }
 
-        void OnEnemyBulletRelease(EnemyBullet bullet)
+        private void OnEnemyBulletRelease(EnemyBullet bullet)
         {
             bullet.gameObject.SetActive(false);
         }
 
-        void OnEnemyBulletDestroy(EnemyBullet bullet)
+        private void OnEnemyBulletDestroy(EnemyBullet bullet)
         {
             Destroy(bullet.gameObject);
         }
 
-        public override void Init(IObjectPool<Enemy> pool, Vector3 position)
+        public override void Init(IObjectPool<Enemy> pool, Vector3 position, InitParameters parameters)
+
         {
             _enemyPool = pool;
             transform.position = position;
-            
+
+            CurrentSpeed = desc.BaseSpeed * parameters.MvSpeed;
+            enemyProjectileSpeed = _baseProjSpeed * parameters.PrjSpeed;
+
             StateMachine.SwitchState(PatrollingState);
         }
 
+        #endregion
+
+
+        #region PublicMethods
+
         public override void Attack()
         {
+            if (!CanAttack) return;
+            RangeAttack();
+        }
+
+        public void RangeAttack()
+        {
+            if (!_readyToAttack) return;
+            enemySource.PlayOneShot(
+                SoundManager.Instance.SoundCollection.RangeAttack[
+                    Random.Range(0, SoundManager.Instance.SoundCollection.RangeAttack.Length)]);
             var shootingDirection = CalculateEnemyBulletDirection().normalized;
             var projectile = _enemyBullets.Get();
             projectile.transform.position = enemyFirePoint.position;
             projectile.GetComponent<Rigidbody>().linearVelocity = shootingDirection * enemyProjectileSpeed;
         }
 
+        public void ResetStartImmune()
+        {
+            _timerStarted = false;
+            _readyToAttack = false;
+        }
+
+        #endregion
+
+
+        #region PrivateMethods
+
         private Vector3 CalculateEnemyBulletDirection()
         {
+            var playerMovement = PlayerController.Movement;
             var distance = Vector3.Distance(playerMovement.transform.position, enemyFirePoint.transform.position);
             Vector3 futureDirection;
             var bulletReachSpeed = distance / enemyProjectileSpeed;
@@ -91,10 +144,27 @@ namespace DungeonMaster.Scripts
             }
 
             var futurePlayerPosition = playerMovement.transform.position +
-                              playerMovement._characterController.velocity * bulletReachSpeed;
-            futureDirection =  futurePlayerPosition - transform.position;
+                                       playerMovement._characterController.velocity * bulletReachSpeed;
+            futureDirection = futurePlayerPosition - transform.position;
             //     var direction = playerHealth.transform.position - enemyFirePoint.position;
             return futureDirection;
+        }
+
+        private void CheckGround()
+        {
+            var transformPosition = transform.position;
+            if (transformPosition.y < 1.5)
+            {
+                transformPosition.y = 1.6f;
+                transform.position = transformPosition;
+            }
+        }
+
+        private IEnumerator StartImmune()
+        {
+            yield return new WaitForSeconds(0.1f);
+            _timerStarted = true;
+            _readyToAttack = true;
         }
 
         protected override void Die()
@@ -103,14 +173,6 @@ namespace DungeonMaster.Scripts
             _enemyPool.Release(this);
         }
 
-        private void CheckGround()
-        {
-            var transformPosition = transform.position;
-            if (transformPosition.y < 1.5)
-            {
-                transformPosition.y = 2f;
-                transform.position = transformPosition;
-            }
-        }
+        #endregion
     }
 }

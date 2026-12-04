@@ -4,13 +4,14 @@ namespace DungeonMaster.Scripts.StateMachine
 {
     public class EnemyAttackingState : EnemyBaseState
     {
-        private PlayerMovement _playerMovement;
+        
         private bool _isAttacked;
         private float nextTimeToAttack;
+       
+   
 
-        public EnemyAttackingState(Enemy enemy, EnemyStateManager manager) : base(enemy, manager)
+        public EnemyAttackingState(Enemy enemy, EnemyStateManager manager, PlayerController playerController) : base(enemy, manager,  playerController)
         {
-            _playerMovement = GameObject.FindFirstObjectByType<PlayerMovement>();
         }
 
         public override void EnterState()
@@ -19,27 +20,32 @@ namespace DungeonMaster.Scripts.StateMachine
 
         public override void UpdateState()
         {
-            enemy.EnemyRotation((_playerMovement.transform.position - enemy.transform.position).normalized);
-            var checkDistance = Vector3.Distance(enemy.transform.position, _playerMovement.transform.position);
-            if (checkDistance > enemy.aggroRadius)
+            base.UpdateState();
+            enemy.EnemyRotation((Player.Movement.transform.position - enemy.transform.position).normalized);
+            if (checkDistance > enemy.CurrentAggroRadius)
             {
                 enemy.StateMachine.SwitchState(enemy.ChaseState);
             }
 
-            else if (Time.time > nextTimeToAttack && checkDistance <= enemy.aggroRadius)
+            else if (CanAttack())
             {
-                var playerPos = (_playerMovement.transform.position - enemy.transform.position).normalized;
-                enemy.MoveToPlayer(Vector3.zero);
-                enemy.animator.SetTrigger("Damage");
+                if (enemy.CheckAnimationStatus()) return;
                 enemy.Attack();
-                enemy.EnemyRotation(playerPos);
-                Debug.Log(enemy.playerHealth._hp);
-                nextTimeToAttack = Time.time + enemy.attackCooldown;
+                enemy.StopAction();
+                nextTimeToAttack = Time.time + enemy.CurrentAttackCooldown;
             }
         }
 
         public override void PhysicsUpdate()
         {
+        }
+
+        private bool CanAttack()
+        {
+            return Time.time > nextTimeToAttack &&
+                   checkDistance <= enemy.CurrentAggroRadius &&
+                   !enemy.Rb.isKinematic &&
+                   enemy.CanAttack;
         }
     }
 }

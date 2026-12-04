@@ -2,9 +2,9 @@
 
 namespace DungeonMaster.Scripts
 {
-    public class UpgradeCards : ScriptableObject
+    public class UpgradeCards : MonoBehaviour
 
     {
-
+        public UpgradeSO currentUpgrade;
     }
 }

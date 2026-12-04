@@ -11,7 +11,7 @@ namespace DungeonMaster.Scripts
         public float dashSpeed;
         public float dashTime;
         public bool hitImmune = false;
-        public static event Action playerDashed;
+        public static event Action PlayerDashed;
 
         private void Awake()
         {
@@ -24,6 +24,7 @@ namespace DungeonMaster.Scripts
                 player._characterController.velocity.magnitude > 0.1f)
             {
                 player.stamina -= 20;
+                SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.DashSound);
                 StartCoroutine(Dash());
             }
         }
@@ -31,13 +32,12 @@ namespace DungeonMaster.Scripts
         private IEnumerator Dash()
         {
             var startTime = Time.time;
+            PlayerDashed?.Invoke();
             while (Time.time < startTime + dashTime)
-            { 
+            {
                 player._characterController.Move(player.move * dashSpeed * Time.deltaTime);
-                hitImmune = true;
                 yield return null;
             }
-            hitImmune = false;
         }
     }
 }

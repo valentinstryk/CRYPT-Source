@@ -4,49 +4,57 @@ namespace DungeonMaster.Scripts
 {
     public class SwayAndBob : MonoBehaviour
     {
-        private Vector2 _walkInput;
-        private Vector2 _lookInput;
+        float amplitude = 0.1f;
+        float frequency = 5f;
+        public Vector3 startPos;
+        public PlayerMovement playerMovement;
 
-        public float step = 0.01f;
-        public float maxStepDistance = 0.06f;
-        public Vector3 swayPos;
 
-        public bool sway = true;
-        public float smooth = 10f;
-
-        void Update()
+        void Start()
         {
-            GetInput();
-            Sway();
-            CompositePositionRotation();
+            startPos = transform.localPosition;
         }
 
-        void Sway()
+        void FixedUpdate()
         {
-            if (sway == false)
+            if (playerMovement._characterController.velocity.magnitude > 0.1f)
             {
-                swayPos = Vector3.zero;
-                return;
+                amplitude = 0.01f;
+                frequency = 6f;
+                PlayMotion();
             }
 
-            Vector3 invertLook = _lookInput * -step;
-            invertLook.x = Mathf.Clamp(invertLook.x, -maxStepDistance, maxStepDistance);
-            invertLook.y = Mathf.Clamp(invertLook.y, -maxStepDistance, maxStepDistance);
-            swayPos = invertLook;
+            if (playerMovement.isRunning)
+            {
+                amplitude = 0.02f;
+                frequency = 8f;
+                PlayMotion();
+            }
+
+            if (playerMovement._characterController.velocity.magnitude < 0.1f)
+            {
+                ResetMotion();
+            }
         }
 
-        void CompositePositionRotation()
+        void PlayMotion()
         {
-            transform.localPosition = Vector3.Lerp(transform.localPosition, swayPos, Time.deltaTime * smooth);
+            transform.localPosition = Motion();
+            ResetMotion();
         }
 
-        private void GetInput()
+        Vector3 Motion()
         {
-            _walkInput.x = Input.GetAxis("Horizontal");
-            _walkInput.y = Input.GetAxis("Vertical");
-            _walkInput.Normalize();
-            _lookInput.x = Input.GetAxis("Mouse X");
-            _lookInput.y = Input.GetAxis("Mouse Y");
+            Vector3 pos = Vector3.zero;
+            pos.y = Mathf.Sin(Time.time * frequency) * amplitude;
+            pos.x = Mathf.Cos(Time.time * frequency / 1.5f) * amplitude * 1.5f;
+            return pos;
+        }
+
+        void ResetMotion()
+        {
+            if (transform.position == startPos) return;
+            transform.localPosition = Vector3.Lerp(transform.localPosition, startPos, Time.deltaTime * 1f);
         }
     }
 }

@@ -14,8 +14,9 @@ namespace DungeonMaster.Scripts
         [SerializeField] private List<Enemy> activeGhosts;
         public Ghost ghost;
 
-        void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             _ghostPool = new ObjectPool<Enemy>(
                 createFunc: () => Instantiate(ghost, transform),
                 actionOnGet: (enemyGhost) =>
@@ -42,6 +43,7 @@ namespace DungeonMaster.Scripts
                 if (activeGhosts[i] != null)
                 {
                     activeGhosts[i].playerEnteredRoom = false;
+                    activeGhosts[i].GetComponent<Ghost>().ResetStartImmune();
                     _ghostPool.Release(activeGhosts[i]);
                 }
             }
@@ -54,8 +56,9 @@ namespace DungeonMaster.Scripts
             Enemy enemy = _ghostPool.Get();
             enemy.transform.position = position;
             Physics.SyncTransforms();
+            enemy.Init(_ghostPool, position, MyMultiplier);
             enemy.ResetEnemyState();
-            enemy.Init(_ghostPool, position);
+            enemy.GetComponent<Ghost>().ResetStartImmune();
 
             return enemy;
         }

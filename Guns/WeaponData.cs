@@ -14,7 +14,9 @@ namespace DungeonMaster.Scripts
         public float fireRate;
         public int damage;
         public bool piercing;
-        
-        
+        public int critChance;
+        public int critMult; 
+
+
     }
 }

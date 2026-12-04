@@ -1,39 +1,73 @@
-﻿using TMPro;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Pool;
+using Random = UnityEngine.Random;
 
 
 namespace DungeonMaster.Scripts
 {
+    [RequireComponent(typeof(BoxCollider))]
     public class Gun : MonoBehaviour
     {
+        #region Fields
+
+        public TextMeshPro GunInformation => gunInformation;
+
+
+        [Header("Bullet Pool")]
         private IObjectPool<Bullet> _bulletPool;
         [SerializeField] private int defaultCapacity;
         [SerializeField] private Bullet bulletPrefab;
         [SerializeField] private int maxSize;
-        [SerializeField] private float bulletVelocity;
         [SerializeField] private bool collectionCheck = true;
-        [SerializeField] private float nextTimeToFire;
-        [SerializeField] private SoundCollection soundCollection;
-        [SerializeField] private Animator animator;
-        [SerializeField] protected GameObject impactEffect;
-        public GameObject shotPrefab;
-        public Transform firePoint;
-        public Camera playerCamera;
-        public LayerMask layerMask;
 
+
+        [Header("Shooting Attributes")]
+        [SerializeField] private float bulletVelocity;
+        [SerializeField] Transform firePoint;
+        [SerializeField] private Transform bulletHolder;
+        [SerializeField] LayerMask targetMask;
+        private float _nextTimeToFire;
+
+
+        [Header("Gun Effects")]
+        [SerializeField] GameObject shotEffect;
+        [SerializeField] protected GameObject hitEffect;
+        [SerializeField] private GameObject gunAttributes;
+        [SerializeField] private TextMeshPro gunInformation;
+        private Animator _animator;
+        private Camera _playerCamera;
+
+
+        [Header("Gun Conditions")]
         public bool isEquipped;
-        public TextMeshPro gunInformation;
+        private bool _inspect = false;
+        private bool _isShooting;
+        private bool _cantShoot = true;
 
+
+        [Header("Other")]
         public WeaponData weapon;
+        private Ray _ray;
+        private readonly HashSet<GameObject> _hitObj = new HashSet<GameObject>();
+        private Coroutine _reloadCoroutine;
 
+        #endregion
 
-        public void Awake()
+        #region UnityFunctions
+
+        void Awake()
         {
             gunInformation = transform.GetComponentInChildren<TextMeshPro>(true);
-            playerCamera = FindObjectOfType<Camera>();
+            _playerCamera = Camera.main;
             _bulletPool = new ObjectPool<Bullet>(CreateBullet, OnBulletGet, OnBulletRelease, OnBulletDestroy,
                 collectionCheck, defaultCapacity, maxSize);
+            _animator = GetComponentInChildren<Animator>();
+
+            if (!isEquipped) transform.GetComponent<SwayAndBob>().enabled = false;
         }
 
         void Start()
@@ -45,9 +79,47 @@ namespace DungeonMaster.Scripts
             }
         }
 
+        void Update()
+        {
+            if (Input.GetButton("Fire1") && Time.time > _nextTimeToFire && isEquipped && !_inspect)
+            {
+                _isShooting = true;
+            }
+
+            InspectWeapon();
+
+            _ray = _playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 1f));
+        }
+
+        void FixedUpdate()
+        {
+            if (_isShooting && !_inspect && isEquipped)
+            {
+                //   TriggerEffect();
+
+                SoundManager.Instance.PlayFxSound(
+                    SoundManager.Instance.SoundCollection.GunShots[
+                        Random.Range(0, SoundManager.Instance.SoundCollection.GunShots.Length)]);
+                _animator.SetTrigger("Shoot");
+                Bullet bullet = _bulletPool.Get();
+                Vector3 shootingDirection = CalculateDirection().normalized;
+                bullet.transform.position = firePoint.position;
+                bullet.transform.forward = shootingDirection;
+                bullet.GetComponent<Rigidbody>().AddForce(shootingDirection * bulletVelocity, ForceMode.Impulse);
+                CheckEnemy();
+                _nextTimeToFire = Time.time + weapon.fireRate;
+                bullet.Deactivate();
+                _isShooting = false;
+            }
+        }
+
+        #endregion
+
+        #region BulletPool
+
         private Bullet CreateBullet()
         {
-            Bullet bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+            Bullet bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation, bulletHolder);
             bullet.MyPool = _bulletPool;
             return bullet;
         }
@@ -67,69 +139,116 @@ namespace DungeonMaster.Scripts
             Destroy(bullet.gameObject);
         }
 
+        #endregion
 
-        public virtual void FixedUpdate()
+        #region PrivateMethods
+
+        private Vector3 CalculateDirection()
         {
-            if (Input.GetButton("Fire1") && Time.time > nextTimeToFire && isEquipped)
-            {
-                TriggerEffect();
-                SoundManager.Instance.PlayFxSound(soundCollection.sounds[1], 1f);
-                animator.SetTrigger("Shoot");
-                Bullet bullet = _bulletPool.Get();
-                Vector3 shootingDirection = CalculateDirection().normalized;
-                bullet.transform.position = firePoint.position;
-                bullet.transform.forward = shootingDirection;
-                bullet.GetComponent<Rigidbody>().AddForce(shootingDirection * bulletVelocity, ForceMode.Impulse);
-                CheckEnemy();
-                nextTimeToFire = Time.time + weapon.fireRate;
-                bullet.Deactivate();
-            }
-        }
-
-        public virtual Vector3 CalculateDirection()
-        {
-            Ray ray = new Ray(firePoint.position, playerCamera.transform.forward);
-            RaycastHit hit;
-
             Vector3 targetPoint;
-            if (Physics.Raycast(ray, out hit, 100, layerMask))
+            if (Physics.Raycast(_ray, out var hit, 100, targetMask, QueryTriggerInteraction.Ignore))
             {
                 targetPoint = hit.point;
             }
             else
             {
-                targetPoint = ray.GetPoint(100);
+                targetPoint = _ray.GetPoint(100);
             }
 
-
+            Debug.DrawLine(_ray.origin, hit.point, Color.red, 1f);
             Vector3 direction = targetPoint - firePoint.position;
             return direction;
         }
 
 
-        public virtual void CheckEnemy()
+        private void CheckEnemy()
         {
-            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 1f));
-            RaycastHit hit;
-            if (Physics.Raycast(ray, out hit))
+            if (Physics.SphereCast(_ray, 0.2f, out var hit, 100, targetMask, QueryTriggerInteraction.Ignore))
             {
-                if (hit.transform.GetComponent<Enemy>() == false) return;
-                hit.transform.GetComponent<Enemy>().GetDamage(weapon.damage);
-                int randomRange = Random.Range(2, 4);
-                Debug.Log(randomRange);
-                SoundManager.Instance.PlayFxSound(soundCollection.sounds[randomRange], 1f);
-                Instantiate(impactEffect, hit.point, Quaternion.LookRotation(hit.normal));
+                Debug.Log("Я смотрюю на " + gameObject.name);
+                var enemyHit = hit.transform.GetComponentInParent<Enemy>();
+                if (enemyHit == false || !enemyHit.playerEnteredRoom) return;
+
+                if (weapon.piercing)
+                {
+                    _hitObj.Clear();
+                    RaycastHit[] hits = Physics.RaycastAll(_ray, 100, targetMask, QueryTriggerInteraction.Ignore);
+                    foreach (RaycastHit h in hits)
+                    {
+                        if (!_hitObj.Add(h.transform.gameObject)) continue;
+                        if (!h.transform.TryGetComponent<Enemy>(out Enemy enemy) || !enemy.IsAlive) continue;
+                        enemyHit.GetDamage(CalculateDamage());
+                    }
+                }
+
+                else
+                {
+                    Debug.Log("урон");
+                    enemyHit.GetDamage(CalculateDamage());
+                }
+
+
+                SoundManager.Instance.PlayFxSound(
+                    SoundManager.Instance.SoundCollection.HitSounds[
+                        Random.Range(0, SoundManager.Instance.SoundCollection.HitSounds.Length)]);
+                Instantiate(hitEffect, hit.point, Quaternion.LookRotation(hit.normal));
             }
         }
 
-        void Update()
+        int CalculateDamage()
         {
-            //  switchWeapon.selectedGun.transform.position = gunPosition.transform.position;
+            if (RollCritChance(weapon.critChance))
+            {
+                return weapon.damage * weapon.critMult;
+            }
+
+            return weapon.damage;
         }
 
-        private void TriggerEffect()
+
+        IEnumerator InfoPopUpDelay()
         {
-            Instantiate(shotPrefab, transform);
+            _inspect = true;
+            yield return new WaitForSeconds(0.4f);
+            _reloadCoroutine = null;
+            gunAttributes.SetActive(true);
         }
+
+        IEnumerator InfoPopOffDelay()
+        {
+            yield return new WaitForSeconds(0.5f);
+            _reloadCoroutine = null;
+            _inspect = false;
+        }
+
+        private bool RollCritChance(float chance)
+        {
+            return Random.value < chance / 100f;
+        }
+
+        private void InspectWeapon()
+        {
+            if (!isEquipped) return;
+            if (Input.GetKey(KeyCode.F))
+            {
+                if (!gunAttributes.activeSelf && _reloadCoroutine == null)
+                {
+                    StartCoroutine(InfoPopUpDelay());
+                    _animator.SetBool("Inspect", true);
+                }
+            }
+
+            else
+            {
+                _animator.SetBool("Inspect", false);
+                if (gunAttributes.activeSelf && _reloadCoroutine == null)
+                {
+                    StartCoroutine(InfoPopOffDelay());
+                    gunAttributes.SetActive(false);
+                }
+            }
+        }
+
+        #endregion
     }
 }

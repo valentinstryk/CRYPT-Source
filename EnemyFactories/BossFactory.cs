@@ -8,13 +8,14 @@ namespace DungeonMaster.Scripts
 
         public override Enemy SpawnEnemy(Vector3 position)
         {
-            var enemy = Instantiate(boss, position, Quaternion.identity,transform);
+            var enemy = Instantiate(boss, position, Quaternion.identity, transform);
+            enemy.Init(null, position, MyMultiplier);
             return enemy;
         }
 
         public override void DestroyMobs()
         {
-            foreach(Transform  child in transform)
+            foreach (Transform child in transform)
             {
                 Destroy(child.gameObject);
             }
