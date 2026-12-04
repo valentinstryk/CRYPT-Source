@@ -6,51 +6,52 @@ namespace DungeonMaster.Scripts
 {
     public class PlayerMagic : MonoBehaviour
     {
-        public MagicMissile magicMissile;
-        public Transform magicMissileTransform;
-        public Camera playerCamera;
-        private float nextTimeToFire;
-        private float cooldownWindow = 2f;
-        public int mana;
-        public int maxMana = 100;
-        public GameObject shoutEffect;
-        public Transform shoutEffectParent;
-        public bool echoEnabled = false;
+        [SerializeField] private MagicMissile magicMissile;
+        [SerializeField] private Transform magicMissileTransform;
+        [SerializeField] private float spellCooldown = 2f;
+        private Camera _playerCamera;
+        private float _nextTimeToFire;
+        private int _mana;
+        [SerializeField] private int maxMana = 100;
+        [SerializeField] private GameObject shoutEffect;
+
+        [SerializeField] private bool echoEnabled = false;
         [SerializeField] private float echoDelay = 2f;
 
         public static event Action SpellUsed;
 
-        void Awake()
+        private void sAwake()
         {
-            mana = maxMana;
-            GameUIManager.Instance.UpdatePlayerMana(mana);
+            _mana = maxMana;
+            GameUIManager.Instance.UpdatePlayerMana(_mana);
+            _playerCamera = Camera.main;
         }
 
-        void Update()
+        private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Mouse1) && Time.time > nextTimeToFire && mana > 0)
+            if (Input.GetKeyDown(KeyCode.Mouse1) && Time.time > _nextTimeToFire && _mana > 0)
             {
                 ShoutSpell();
                 SpellUsed?.Invoke();
             }
         }
 
-        public void ShoutSpell()
+        private void ShoutSpell()
         {
-            if (mana < 20) return;
+            if (_mana < 20) return;
             CastSpell();
             if (echoEnabled)
             {
                 StartCoroutine(EchoDelay());
             }
 
-            nextTimeToFire = Time.time + cooldownWindow;
-            mana -= 20;
+            _nextTimeToFire = Time.time + spellCooldown;
+            _mana -= 20;
 
-            GameUIManager.Instance.UpdatePlayerMana(mana);
+            GameUIManager.Instance.UpdatePlayerMana(_mana);
         }
 
-        void CastSpell()
+        private void CastSpell()
         {
             var shootingDirection = CalculateDirection().normalized;
 
@@ -64,9 +65,9 @@ namespace DungeonMaster.Scripts
             SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.ShoutSound);
         }
 
-        Vector3 CalculateDirection()
+        private Vector3 CalculateDirection()
         {
-            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 9));
+            Ray ray = _playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 9));
             Vector3 targetPoint;
             RaycastHit hit;
             if (Physics.Raycast(ray, out hit))
@@ -88,22 +89,22 @@ namespace DungeonMaster.Scripts
             CastSpell();
         }
 
-        void SwitchEchoStatus()
+        private void SwitchEchoStatus()
         {
             echoEnabled = !echoEnabled;
         }
 
-        void RestoreMana(object sender, int value)
+        private void RestoreMana(object sender, int value)
         {
             if (sender is ManaPickUp)
             {
-                mana += value;
-                mana = Mathf.Clamp(mana, 0, maxMana);
-                GameUIManager.Instance.UpdatePlayerMana(mana);
+                _mana += value;
+                _mana = Mathf.Clamp(_mana, 0, maxMana);
+                GameUIManager.Instance.UpdatePlayerMana(_mana);
             }
         }
 
-        void UpdateMaxMana(int value)
+        private void UpdateMaxMana(int value)
         {
             maxMana += value;
         }

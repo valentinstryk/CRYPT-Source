@@ -8,34 +8,33 @@ namespace DungeonMaster.Scripts
     public class PlayerDeath : Attackable
     {
         [SerializeField] private Transform camera;
-
-        [SerializeField] private Transform weaponHolder;
-        private float _frequency = 5f;
-        private float _amplitude = 0.01f;
-        private float _fallSpeed;
-        public Image BlackScreen;
+        [SerializeField] private Transform weaponHolder; 
+        [SerializeField ]private float frequency = 5f;
+        [SerializeField] private float amplitude = 0.01f;
+        [SerializeField] private Image blackScreen;
+        [SerializeField] private float fallSpeed;
         private bool _deathAnimation;
 
         private Vector3 _startCameraPos;
 
         public static event Action PlayerDeathEvent;
 
-        void Awake()
+        private void Awake()
         {
             _startCameraPos = camera.localPosition;
             _startCameraPos.y = 0;
         }
 
-        void Update()
+        private void Update()
         {
             if (_deathAnimation)
             {
-                if (_fallSpeed >= 1) return;
-                _fallSpeed += Time.deltaTime / 0.5f;
+                if (fallSpeed >= 1) return;
+                fallSpeed += Time.deltaTime / 0.5f;
             }
         }
 
-        public void Death()
+        private void Death()
         {
             foreach (Transform child in weaponHolder)
             {
@@ -45,27 +44,27 @@ namespace DungeonMaster.Scripts
             StartCoroutine(DeathRoutine());
         }
 
-        Vector3 ShakeMotion()
+        private Vector3 ShakeMotion()
         {
             Vector3 pos = Vector3.zero;
-            pos.x = Mathf.Cos(Time.time * _frequency) * _amplitude;
-            pos.y = Mathf.Sin(Time.time * _frequency) * _amplitude / 2;
+            pos.x = Mathf.Cos(Time.time * frequency) * amplitude;
+            pos.y = Mathf.Sin(Time.time * frequency) * amplitude / 2;
             return pos;
         }
 
-        void PlayMotion()
+        private void PlayMotion()
         {
             camera.localPosition += ShakeMotion();
             ResetMotion();
         }
 
-        void ResetMotion()
+        private void ResetMotion()
         {
             if (camera.localPosition == _startCameraPos) return;
             camera.localPosition = Vector3.Lerp(camera.localPosition, _startCameraPos, Time.deltaTime * 1f);
         }
 
-        IEnumerator DeathRoutine()
+        private IEnumerator DeathRoutine()
         {
             float timer = 0;
             while (timer < 2f)
@@ -82,25 +81,25 @@ namespace DungeonMaster.Scripts
             while (_deathAnimation && timer < 1.5f)
             {
                 camera.localPosition =
-                    Vector3.Lerp(cameraPos, kneePos, _fallSpeed);
+                    Vector3.Lerp(cameraPos, kneePos, fallSpeed);
                 timer += Time.deltaTime;
                 PlayMotion();
                 yield return null;
             }
 
             _deathAnimation = false;
-            _fallSpeed = 0;
+            fallSpeed = 0;
             timer = 0;
             var cameraRotation = camera.localRotation;
             var targetAngle = Quaternion.Euler(0, 0, cameraRotation.z - 80f);
             _deathAnimation = true;
             while (_deathAnimation && timer < 3f)
             {
-                camera.localRotation = Quaternion.Slerp(cameraRotation, targetAngle, _fallSpeed);
+                camera.localRotation = Quaternion.Slerp(cameraRotation, targetAngle, fallSpeed);
                 timer += Time.deltaTime;
-                if (!BlackScreen.gameObject.activeSelf && timer > 1.8f)
+                if (!blackScreen.gameObject.activeSelf && timer > 1.8f)
                 {
-                    BlackScreen.gameObject.SetActive(true);
+                    blackScreen.gameObject.SetActive(true);
                 }
 
                 yield return null;

@@ -8,9 +8,9 @@ namespace DungeonMaster.Scripts
     {
         private PlayerMovement player;
 
-        public float dashSpeed;
-        public float dashTime;
-        public bool hitImmune = false;
+        [SerializeField] private float dashSpeed;
+        [SerializeField] private float dashTime;
+        [SerializeField] private bool hitImmune = false;
         public static event Action PlayerDashed;
 
         private void Awake()
@@ -18,7 +18,7 @@ namespace DungeonMaster.Scripts
             player = GetComponent<PlayerMovement>();
         }
 
-        void Update()
+        private void Update()
         {
             if (Input.GetKeyDown(KeyCode.LeftAlt) && player.stamina >= 20 &&
                 player._characterController.velocity.magnitude > 0.1f)
@@ -35,7 +35,7 @@ namespace DungeonMaster.Scripts
             PlayerDashed?.Invoke();
             while (Time.time < startTime + dashTime)
             {
-                player._characterController.Move(player.move * dashSpeed * Time.deltaTime);
+                player._characterController.Move(player.move * (dashSpeed * Time.deltaTime));
                 yield return null;
             }
         }

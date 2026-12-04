@@ -5,11 +5,11 @@ namespace DungeonMaster.Scripts
 {
     public class PlayerCam : MonoBehaviour
     {
-        [SerializeField] public float sensX;
-        [SerializeField] public float sensY;
-        [SerializeField] public Transform playerOrientation;
-        [SerializeField] public float xRotation;
-        [SerializeField] public float yRotation;
+        [SerializeField] private float sensX;
+        [SerializeField] private float sensY;
+        [SerializeField] private Transform playerOrientation;
+        [SerializeField] private float xRotation;
+        [SerializeField] private float yRotation;
         [SerializeField] private bool _canRotate = true;
 
         private void Start()

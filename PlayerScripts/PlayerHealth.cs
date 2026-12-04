@@ -11,7 +11,6 @@ namespace DungeonMaster.Scripts
         [SerializeField] private int hp;
         [SerializeField] private int maxHp = 6;
         [SerializeField] private bool isImmunity;
-
         [SerializeField] private float immunityDuration;
 
 
@@ -57,7 +56,7 @@ namespace DungeonMaster.Scripts
         }
 
 
-        void HealHp(object sender, int value)
+        private void HealHp(object sender, int value)
         {
             if (sender is HealPickUp)
             {

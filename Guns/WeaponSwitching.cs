@@ -12,7 +12,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private Gun selectedGun;
         private Camera _playerCamera;
         private Gun _selectedGunObj;
-        private LayerMask _targetMask;
+        [SerializeField] private LayerMask targetMask;
         private bool _canCheck = false;
 
         private PlayerCoins _playerCoins;
@@ -26,7 +26,7 @@ namespace DungeonMaster.Scripts
 
         void Awake()
         {
-            _targetMask = LayerMask.GetMask("PickUp");
+            targetMask = LayerMask.GetMask("Weapon");
             selectedGun.isEquipped = true;
             _playerCamera = FindFirstObjectByType<Camera>();
             _playerCoins = FindFirstObjectByType<PlayerCoins>();
@@ -58,7 +58,7 @@ namespace DungeonMaster.Scripts
             RaycastHit hit;
 
 
-            if (Physics.Raycast(ray, out hit, 10f, _targetMask, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(ray, out hit, 10f, targetMask, QueryTriggerInteraction.Ignore))
             {
                 var weaponObj = hit.transform.GetComponentInParent<Gun>();
                 if (!weaponObj) return;
