@@ -7,30 +7,30 @@ namespace DungeonMaster.Scripts
         public GameObject portal;
         public int portalCount = 0;
 
-        void SpawnLevelPortal(Vector3 p)
+        private void SpawnLevelPortal(Vector3 p)
         {
             if (portalCount >= 1) return;
             Instantiate(portal, new Vector3(p.x, 2, p.z), Quaternion.identity);
             portalCount++;
         }
 
-        void RestartPortalCount()
+        private void RestartPortalCount()
         {
             portalCount = 0;
         }
 
-        void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponent<PlayerMovement>()) return;
         }
 
-        void OnEnable()
+        private void OnEnable()
         {
             Boss.OnBossDeath += SpawnLevelPortal;
             Portal.NewLevel += RestartPortalCount;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             Boss.OnBossDeath -= SpawnLevelPortal;
             Portal.NewLevel -= RestartPortalCount;

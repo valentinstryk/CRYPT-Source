@@ -4,12 +4,12 @@ namespace DungeonMaster.Scripts
 {
     public class HealPickUp : PickUp
     {
-        void Awake()
+        private void Awake()
         {
             costText = GetComponentInChildren<TextMeshPro>();
         }
 
-        void Start()
+        private void Start()
         {
             costText.text = cost.ToString();
         }

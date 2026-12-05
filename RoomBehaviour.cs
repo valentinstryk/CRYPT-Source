@@ -7,11 +7,11 @@ using UnityEngine;
 
 public class RoomBehaviour : MonoBehaviour
 {
-    public GameObject[] walls;
-    public GameObject[] doors;
-    public GameObject[] obstacles;
+    [SerializeField] protected GameObject[] walls;
+    [SerializeField] protected GameObject[] doors;
+    [SerializeField] protected GameObject[] obstacles;
+    private readonly HashSet<Enemy> _enemies = new();
     public bool visitedByPlayer = false;
-    public HashSet<Enemy> enemies = new();
     public bool roomCleared = false;
     public bool isTreasureRoom = false;
     public bool canSpawn = false;
@@ -28,50 +28,50 @@ public class RoomBehaviour : MonoBehaviour
         }
     }
 
-    void Start()
+    private void Start()
     {
         StartCoroutine(Timer());
     }
 
 
-    void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
         {
             visitedByPlayer = true;
-           // PlayerEnteredRoom?.Invoke(visitedByPlayer);
+            //PlayerEnteredRoom?.Invoke(visitedByPlayer);
         }
 
 
         if (other.GetComponent<Enemy>() == true)
         {
-            enemies.Add(other.gameObject.GetComponent<Enemy>());
+            _enemies.Add(other.gameObject.GetComponent<Enemy>());
         }
     }
 
-    void OnTriggerExit(Collider other)
+    private void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Player"))
         {
             visitedByPlayer = false;
-           // PlayerEnteredRoom?.Invoke(visitedByPlayer);
+            // PlayerEnteredRoom?.Invoke(visitedByPlayer);
         }
 
 
         if (other.TryGetComponent<Enemy>(out var enemy))
         {
-            enemies.Remove(enemy);
+            _enemies.Remove(enemy);
         }
     }
 
 
-    public bool HasEnemies()
+    private bool HasEnemies()
     {
-        enemies.RemoveWhere(enemy => enemy == null || !enemy.gameObject.activeInHierarchy);
-        return enemies.Count > 0;
+        _enemies.RemoveWhere(enemy => enemy == null || !enemy.gameObject.activeInHierarchy);
+        return _enemies.Count > 0;
     }
 
-    void OnTriggerStay(Collider other)
+    private void OnTriggerStay(Collider other)
     {
         if (!other.CompareTag("Player")) return;
         if (!HasEnemies() && canSpawn)
@@ -83,7 +83,7 @@ public class RoomBehaviour : MonoBehaviour
     }
 
 
-    void CheckRoomStatus()
+    private void CheckRoomStatus()
     {
         switch (visitedByPlayer)
         {
@@ -108,7 +108,7 @@ public class RoomBehaviour : MonoBehaviour
         }
 
 
-        foreach (Enemy e in enemies)
+        foreach (Enemy e in _enemies)
         {
             e.playerEnteredRoom = visitedByPlayer;
         }
@@ -129,7 +129,7 @@ public class RoomBehaviour : MonoBehaviour
     }
 
 
-    void OnEnable() => Portal.NewLevel += ResetRoomStatus;
+    private void OnEnable() => Portal.NewLevel += ResetRoomStatus;
 
-    void OnDisable() => Portal.NewLevel -= ResetRoomStatus;
+    private void OnDisable() => Portal.NewLevel -= ResetRoomStatus;
 }

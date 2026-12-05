@@ -8,67 +8,60 @@ namespace DungeonMaster.Scripts
 {
     public class PlayerMovement : MonoBehaviour
 
-
     {
-        [SerializeField] private int playerSpeed;
+        [Header("Input")]
         private float _inputX;
         private float _inputZ;
-        public CharacterController _characterController;
-        public Transform playerOrientation;
-        public float stamina = 100f;
-        public bool canResumeStamina = true;
-        public Camera camera;
-        private Vector3 cameraForward;
-        private Vector3 cameraRight;
-        public Image hasteEffect;
-        public bool isRunning;
-        public static PlayerMovement Instance;
-        public SoundCollection soundCollection;
-        public Image tiredEffect;
-        public Vector3 move;
-        public TextMeshProUGUI text;
-        public Slider staminaSlider;
-        public PlayerDash dash;
-        private float playerStartPos;
-        public float staminaRegenerationSpeed = 1f;
-        private bool canRegenerateStamina;
-        private bool energeticVampireEnabled;
-        private bool _canMove = true;
+        private Vector3 _cameraForward;
+        private Vector3 _cameraRight;
 
-        private bool _run = false;
+        [Header("Movement")]
+        private float _stamina;
+        [field: SerializeField] public float MaxStamina { get; private set; }
+        public Vector3 Move { get; private set; }
+        [SerializeField] private int playerSpeed;
+        public CharacterController CharacterController { get; private set; }
+        public float staminaRegenerationSpeed;
+        private float _playerStartPos;
+
+        [Header("Conditions")]
+        public bool isRunning;
+        private bool _canRegenerateStamina;
+        private bool _canMove = true;
+        [SerializeField] private bool energeticVampireEnabled;
+
 
         private Action<int> _handler;
 
-        void Awake()
+        private void Awake()
         {
+            _stamina = MaxStamina;
             _handler = _ => GainStamina();
-            Instance = this;
         }
 
-        void Start()
+        private void Start()
         {
-            playerStartPos = transform.position.y;
+            _playerStartPos = transform.position.y;
             isRunning = false;
-            _characterController = GetComponent<CharacterController>();
+            CharacterController = GetComponent<CharacterController>();
         }
 
-        void Update()
+        private void Update()
         {
             if (!_canMove) return;
             _inputX = Input.GetAxis("Horizontal");
             _inputZ = Input.GetAxis("Vertical");
 
-            cameraForward = Camera.main.transform.forward;
-            cameraRight = Camera.main.transform.right;
+            _cameraForward = Camera.main.transform.forward;
+            _cameraRight = Camera.main.transform.right;
+            
+            _cameraForward.y = 0;
+            _cameraRight.y = 0;
 
+            _cameraForward.Normalize();
+            _cameraRight.Normalize();
 
-            cameraForward.y = 0;
-            cameraRight.y = 0;
-
-            cameraForward.Normalize();
-            cameraRight.Normalize();
-
-            if (Input.GetKey(KeyCode.LeftShift) && !(stamina <= 0) && _characterController.velocity.magnitude > 0.1f)
+            if (Input.GetKey(KeyCode.LeftShift) && !(_stamina <= 0) && CharacterController.velocity.magnitude > 0.1f)
             {
                 Sprint();
             }
@@ -76,122 +69,105 @@ namespace DungeonMaster.Scripts
             else if (Input.GetKeyUp(KeyCode.LeftShift))
             {
                 isRunning = false;
-                StartRegenerationDelay();
+                StartCoroutine(RegenerationDelay());
                 playerSpeed = 5;
                 // camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 60, 15f * Time.deltaTime);
                 // hasteEffect.gameObject.SetActive(false);
             }
 
 
-            if (isRunning && stamina <= 0)
+            if (isRunning && _stamina <= 0)
             {
                 //SlowlyEnableTiredEffect();
                 playerSpeed = 3;
             }
 
 
-            move = cameraRight * _inputX + cameraForward * _inputZ;
-            _characterController.Move(move * (playerSpeed * Time.deltaTime));
+            Move = _cameraRight * _inputX + _cameraForward * _inputZ;
+            CharacterController.Move(Move * (playerSpeed * Time.deltaTime));
 
-            staminaSlider.value = stamina;
-            text.text = staminaSlider.value.ToString();
 
-            if (!_characterController.isGrounded)
+            if (!CharacterController.isGrounded)
             {
-                transform.position = new Vector3(transform.position.x, playerStartPos, transform.position.z);
+                transform.position = new Vector3(transform.position.x, _playerStartPos, transform.position.z);
+            }
+
+            GameUIManager.Instance.UpdatePlayerStamina(_stamina);
+        }
+
+        private void FixedUpdate()
+        {
+            if (isRunning && CharacterController.velocity.magnitude > 0.1f)
+            {
+                _stamina -= 0.8f;
+            }
+
+
+            if (!isRunning && _stamina <= 100 && _canRegenerateStamina)
+            {
+                _stamina += staminaRegenerationSpeed;
             }
         }
 
-        void FixedUpdate()
+
+        private void Sprint()
         {
-            if (isRunning && _characterController.velocity.magnitude > 0.1f)
-            {
-                stamina -= 0.8f;
-            }
-
-
-            if (!isRunning && stamina <= 100 && canRegenerateStamina)
-            {
-                stamina += staminaRegenerationSpeed;
-            }
-        }
-
-        void SlowlyEnableTiredEffect()
-        {
-            Color color = tiredEffect.color;
-            Color colorB = hasteEffect.color;
-            stamina = Mathf.Clamp(stamina, 0f, 100f);
-            color.a = Mathf.InverseLerp(100f, 0f, stamina) * 0.8f;
-            colorB.a = Mathf.InverseLerp(0f, 100f, stamina);
-            tiredEffect.color = color;
-            hasteEffect.color = colorB;
-        }
-
-        void SlowlyDisableTiredEffect()
-        {
-            Color color = tiredEffect.color;
-            color.a -= 5;
-            tiredEffect.color = color;
-        }
-
-        void Sprint()
-        {
-            if (stamina <= 0) return;
+            if (_stamina <= 0) return;
             playerSpeed = 9;
-            // camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, 80, 15f * Time.deltaTime);
-            // hasteEffect.gameObject.SetActive(true);
             isRunning = true;
         }
 
-        void RegenerateStamina()
+        private void RegenerateStamina()
         {
-            stamina = 100f;
+            _stamina = 100f;
         }
 
-        IEnumerator RegenerationDelay()
+        private IEnumerator RegenerationDelay()
         {
-            canRegenerateStamina = false;
+            _canRegenerateStamina = false;
             yield return new WaitForSeconds(1.5f);
-            canRegenerateStamina = true;
+            _canRegenerateStamina = true;
         }
 
-        void GainStamina()
+        private void GainStamina()
         {
             if (energeticVampireEnabled)
-                stamina += 5;
+                _stamina += 5;
         }
 
-        void SwitchEnergeticVampire()
+        private void EnableEnergeticVampire()
         {
-            energeticVampireEnabled = !energeticVampireEnabled;
+            energeticVampireEnabled = true;
         }
 
-        void StartRegenerationDelay()
+        private void Dash()
         {
+            if (_stamina >= 20) ;
+            _stamina -= 20;
             StartCoroutine(RegenerationDelay());
         }
 
-        void BlockMovement()
+        private void BlockMovement()
         {
             _canMove = false;
         }
 
 
-        void OnEnable()
+        private void OnEnable()
         {
-            PlayerDash.PlayerDashed += StartRegenerationDelay;
+            PlayerDash.PlayerDashed += Dash;
             Portal.NewLevel += RegenerateStamina;
             Enemy.OnEnemyDeath += _handler;
-            EnergeticVampireSO.EnableEnergeticVampire += SwitchEnergeticVampire;
+            EnergeticVampireSO.EnableEnergeticVampire += EnableEnergeticVampire;
             PlayerHealth.PlayerDied += BlockMovement;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
-            PlayerDash.PlayerDashed -= StartRegenerationDelay;
+            PlayerDash.PlayerDashed -= Dash;
             Portal.NewLevel -= RegenerateStamina;
             Enemy.OnEnemyDeath -= _handler;
-            EnergeticVampireSO.EnableEnergeticVampire -= SwitchEnergeticVampire;
+            EnergeticVampireSO.EnableEnergeticVampire -= EnableEnergeticVampire;
             PlayerHealth.PlayerDied -= BlockMovement;
         }
     }

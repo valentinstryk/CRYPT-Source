@@ -9,7 +9,7 @@ namespace DungeonMaster.Scripts
     {
         [SerializeField] private Transform camera;
         [SerializeField] private Transform weaponHolder; 
-        [SerializeField ]private float frequency = 5f;
+        [SerializeField] private float frequency = 5f;
         [SerializeField] private float amplitude = 0.01f;
         [SerializeField] private Image blackScreen;
         [SerializeField] private float fallSpeed;

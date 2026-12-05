@@ -5,7 +5,7 @@ namespace DungeonMaster.Scripts
 {
     public class RestartScene : MonoBehaviour
     {
-        void Update()
+        private void Update()
         {
             if (Input.GetKeyDown(KeyCode.R))
             {

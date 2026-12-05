@@ -8,7 +8,7 @@ namespace DungeonMaster.Scripts
 {
     public class DungeonGenerator : MonoBehaviour
     {
-        public class Cell
+        private class Cell
         {
             public bool visited = false;
             public bool[] status = new bool[4];
@@ -32,13 +32,13 @@ namespace DungeonMaster.Scripts
 
         public int currentCell;
 
-        public void Start()
+        private void Start()
         {
             MazeGenerator();
         }
 
 
-        public void ReGenerateRoutine()
+        private void ReGenerateRoutine()
         {
             treasureRoomsCount = 0;
             commonRoomsCount = 0;
@@ -57,9 +57,9 @@ namespace DungeonMaster.Scripts
                 Destroy(g.gameObject);
             }
 
-            player._characterController.enabled = false;
+            player.CharacterController.enabled = false;
             player.transform.position = playerStartPos;
-            player._characterController.enabled = true;
+            player.CharacterController.enabled = true;
             Physics.SyncTransforms();
 
 
@@ -67,12 +67,7 @@ namespace DungeonMaster.Scripts
         }
 
 
-        void Update()
-        {
-            if (Input.GetKeyDown(KeyCode.J)) ReGenerateRoutine();
-        }
-
-        void GenerateDungeon()
+        private void GenerateDungeon()
         {
             for (int i = 0; i < size.x; i++)
             {
@@ -112,7 +107,6 @@ namespace DungeonMaster.Scripts
                         {
                             for (int m = 0; m < randomRange; m++)
                             {
-                                Debug.Log("Враги созданы");
                                 int randomFactory = Random.Range(0, factories.Length);
                                 factories[randomFactory].SpawnEnemy(new Vector3(newRoom.transform.position.x,
                                     newRoom.transform.position.y + 0.60f, newRoom.transform.position.z));
@@ -123,7 +117,7 @@ namespace DungeonMaster.Scripts
             }
         }
 
-        int GetRandomRoom()
+        private int GetRandomRoom()
         {
             if (treasureRoomsCount > 0) return 0;
             if (isBossRoom) return 0;
@@ -147,7 +141,7 @@ namespace DungeonMaster.Scripts
             return randomRange;
         }
 
-        void MazeGenerator()
+        private void MazeGenerator()
         {
             board = new List<Cell>();
 
@@ -228,7 +222,7 @@ namespace DungeonMaster.Scripts
             GenerateDungeon();
         }
 
-        List<int> CheckNeighbors(int cell)
+        private List<int> CheckNeighbors(int cell)
         {
             List<int> neighbors = new List<int>();
 
@@ -256,9 +250,9 @@ namespace DungeonMaster.Scripts
         }
 
 
-        void OnEnable() => Portal.NewLevel += ReGenerateRoutine;
+        private void OnEnable() => Portal.NewLevel += ReGenerateRoutine;
 
-        void OnDisable() =>
+        private void OnDisable() =>
             Portal.NewLevel -= ReGenerateRoutine;
     }
 }

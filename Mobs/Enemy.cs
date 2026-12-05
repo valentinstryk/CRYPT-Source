@@ -30,7 +30,7 @@ namespace DungeonMaster.Scripts
 
         [Header("Enemy Conditions")]
         public bool CanAttack { get; private set; }
-        public bool IsAlive { get; protected set; }
+        [field: SerializeField] public bool IsAlive { get; protected set; }
         public bool playerEnteredRoom;
         public bool isBoss;
 
@@ -80,9 +80,9 @@ namespace DungeonMaster.Scripts
 
             animator = GetComponentInChildren<Animator>();
             Rb = GetComponentInParent<Rigidbody>();
-            enemySource = GetComponentInParent<AudioSource>();
+            enemySource = GetComponent<AudioSource>();
 
-            CurrentAttackCooldown = Random.Range(CurrentAttackCooldown - 1.5f, CurrentAttackCooldown + 1.5f);
+            CurrentAttackCooldown = Random.Range(CurrentAttackCooldown + 2f, CurrentAttackCooldown + 1.5f);
         }
 
         private void OnEnable()
@@ -99,7 +99,6 @@ namespace DungeonMaster.Scripts
         {
             CurrentHp -= value;
             EnemyHit?.Invoke(value);
-            animator.SetTrigger("Hitted");
             if (CurrentHp <= 0)
             {
                 Die();

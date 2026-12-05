@@ -10,85 +10,91 @@ namespace DungeonMaster.Scripts
     public class UpgradeManager : MonoBehaviour
     {
         //  public StatUpgrader upgrader;
-        public UpgradeDataSO upgradableObjects;
-        public Image downloadingImage;
-        public HashSet<UpgradeSO> activeUpgrades = new HashSet<UpgradeSO>();
-        public List<UpgradeSO> activeUpgradesIndex = new List<UpgradeSO>();
-        public List<UpgradeSO> inActiveUpgrades = new List<UpgradeSO>();
-        public UpgradeCards[] buttons;
-        public PlayerController playerController;
-        public bool upgradeSelected;
-        public GameObject statWindow;
-        private Dictionary<UpgradeSO, int> particularUpgradeCount = new Dictionary<UpgradeSO, int>();
-        public static event Action upgradeApplied;
+        [SerializeField] private UpgradeDataSO upgradableObjects;
+        private readonly HashSet<UpgradeSO> _activeUpgrades = new HashSet<UpgradeSO>();
+        private readonly List<UpgradeSO> _activeUpgradesIndex = new List<UpgradeSO>();
+        private readonly List<UpgradeSO> _inActiveUpgrades = new List<UpgradeSO>();
+        private readonly Dictionary<UpgradeSO, int> _particularUpgradeCount = new Dictionary<UpgradeSO, int>();
+        [SerializeField] private UpgradeCards[] buttons;
+        private PlayerController _playerController;
+        private bool _upgradeSelected;
+        [SerializeField] private GameObject statWindow;
+        public static event Action UpgradeApplied;
         public static event Action UpgradeClosed;
 
-
-        void GetStats()
+        private void Awake()
         {
-            int maxChoice = 0;
-            activeUpgrades.Clear();
-            activeUpgradesIndex.Clear();
+            _playerController = FindFirstObjectByType<PlayerController>();
+        }
+
+        private void GetStats()
+        {
+            int maxChoice = upgradableObjects.allUpgrades.Count - _inActiveUpgrades.Count;
+            maxChoice = Mathf.Clamp(maxChoice, 1, 3);
+            int integer = 0;
+            _activeUpgrades.Clear();
+            _activeUpgradesIndex.Clear();
             CheckStatsMaxValue();
             {
-                while (maxChoice != 3 || inActiveUpgrades.Count == upgradableObjects.allUpgrades.Count)
+                while (integer != maxChoice)
                 {
                     var randomValue = Random.Range(0, upgradableObjects.allUpgrades.Count);
-                    if (inActiveUpgrades.Count != 0)
+                    if (_inActiveUpgrades.Count != 0)
                     {
-                        if (inActiveUpgrades.Contains(upgradableObjects.allUpgrades[randomValue])) continue;
+                        if (_inActiveUpgrades.Contains(upgradableObjects.allUpgrades[randomValue])) continue;
                     }
 
-                    if (!activeUpgrades.Add(upgradableObjects.allUpgrades[randomValue])) continue;
+                    if (!_activeUpgrades.Add(upgradableObjects.allUpgrades[randomValue])) continue;
+
 
                     var d = upgradableObjects.allUpgrades[randomValue];
-                    maxChoice++;
+                    integer++;
                 }
             }
 
-            foreach (var i in activeUpgrades)
+            foreach (var i in _activeUpgrades)
             {
-                activeUpgradesIndex.Add(i);
+                _activeUpgradesIndex.Add(i);
             }
         }
 
-        void CheckStatsMaxValue()
+        private void CheckStatsMaxValue()
         {
             for (int i = 0; i < upgradableObjects.allUpgrades.Count; i++)
             {
-                if (particularUpgradeCount.TryGetValue(upgradableObjects.allUpgrades[i], out int value) &&
+                if (_particularUpgradeCount.TryGetValue(upgradableObjects.allUpgrades[i], out int value) &&
                     value == upgradableObjects.allUpgrades[i].MaxStacks)
                 {
-                    if (inActiveUpgrades.Contains(upgradableObjects.allUpgrades[i])) continue;
-                    inActiveUpgrades.Add(upgradableObjects.allUpgrades[i]);
+                    if (_inActiveUpgrades.Contains(upgradableObjects.allUpgrades[i])) continue;
+                    _inActiveUpgrades.Add(upgradableObjects.allUpgrades[i]);
                 }
             }
         }
 
 
-        void ShowUpgrades()
+        private void ShowUpgrades()
         {
             GetStats();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 0;
-            for (int i = 0; i < activeUpgradesIndex.Count; i++)
+            for (int i = 0; i < _activeUpgradesIndex.Count; i++)
             {
-                if (upgradeSelected) break;
+                if (_upgradeSelected) break;
                 statWindow.SetActive(true);
-                buttons[i].GetComponent<Button>().image.sprite = activeUpgradesIndex[i].ButtonIcon;
+                buttons[i].GetComponent<Button>().image.sprite = _activeUpgradesIndex[i].ButtonIcon;
                 buttons[i].gameObject.SetActive(true);
-                buttons[i].transform.GetChild(2).GetComponent<Image>().sprite = activeUpgradesIndex[i].UpgradeIcon;
+                buttons[i].transform.GetChild(2).GetComponent<Image>().sprite = _activeUpgradesIndex[i].UpgradeIcon;
                 TextMeshProUGUI[] components = buttons[i].GetComponentsInChildren<TextMeshProUGUI>();
-                components[1].text = activeUpgradesIndex[i].UpgradeName;
-                components[0].text = activeUpgradesIndex[i].UpgradeDescription;
-                buttons[i].currentUpgrade = activeUpgradesIndex[i];
+                components[1].text = _activeUpgradesIndex[i].UpgradeName;
+                components[0].text = _activeUpgradesIndex[i].UpgradeDescription;
+                buttons[i].currentUpgrade = _activeUpgradesIndex[i];
             }
 
             ApplyUpgrade();
         }
 
-        void CloseUpgrades()
+        private void CloseUpgrades()
         {
             statWindow.SetActive(false);
             foreach (var b in buttons)
@@ -102,7 +108,7 @@ namespace DungeonMaster.Scripts
             UpgradeClosed?.Invoke();
         }
 
-        void ApplyUpgrade()
+        private void ApplyUpgrade()
         {
             int tempCount = 1;
             foreach (var b in buttons)
@@ -110,26 +116,26 @@ namespace DungeonMaster.Scripts
                 b.GetComponent<Button>().onClick.RemoveAllListeners();
                 b.GetComponent<Button>().onClick.AddListener(() =>
                 {
-                    b.currentUpgrade.Apply(playerController);
-                    if (!particularUpgradeCount.TryAdd(b.currentUpgrade, tempCount))
-                        particularUpgradeCount[b.currentUpgrade] += tempCount;
+                    b.currentUpgrade.Apply(_playerController);
+                    if (!_particularUpgradeCount.TryAdd(b.currentUpgrade, tempCount))
+                        _particularUpgradeCount[b.currentUpgrade] += tempCount;
 
-                    upgradeApplied?.Invoke();
+                    UpgradeApplied?.Invoke();
                 });
             }
         }
 
 
-        void OnEnable()
+        private void OnEnable()
         {
             Portal.NewLevel += ShowUpgrades;
-            upgradeApplied += CloseUpgrades;
+            UpgradeApplied += CloseUpgrades;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             Portal.NewLevel -= ShowUpgrades;
-            upgradeApplied -= CloseUpgrades;
+            UpgradeApplied -= CloseUpgrades;
         }
     }
 }

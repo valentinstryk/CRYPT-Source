@@ -5,7 +5,7 @@ namespace DungeonMaster.Scripts.StateMachine
     public class EnemyStateManager : MonoBehaviour
     {
 
-        public EnemyBaseState CurrentEnemyState { get; set; }
+        public EnemyBaseState CurrentEnemyState { get; private set; }
 
     public void Initialize(EnemyBaseState state)
         {

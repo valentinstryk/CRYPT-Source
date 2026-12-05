@@ -12,11 +12,11 @@ namespace DungeonMaster.Scripts
         [SerializeField] private int maxSize;
         [SerializeField] private bool collectionCheck;
         [SerializeField] private List<Enemy> activeGhosts;
-        public Ghost ghost;
+        [SerializeField] private Ghost ghost;
 
-        protected override void Awake()
+        private void Awake()
         {
-            base.Awake();
+            
             _ghostPool = new ObjectPool<Enemy>(
                 createFunc: () => Instantiate(ghost, transform),
                 actionOnGet: (enemyGhost) =>

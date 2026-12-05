@@ -13,12 +13,12 @@ namespace DungeonMaster.Scripts
         [SerializeField] private int maxSize;
         [SerializeField] private bool collectionCheck = true;
         [SerializeField] private Skeleton skeletonPrefab;
-        public List<Enemy> activeSkeletons;
+        [SerializeField] private List<Enemy> activeSkeletons;
 
 
-        protected override void Awake()
+        private void Awake()
         {
-            base.Awake();
+            base.Start();
             _skeletonPool = new ObjectPool<Enemy>(
                 createFunc: () => Instantiate(skeletonPrefab, transform),
                 actionOnGet: (skeleton) =>
@@ -37,6 +37,7 @@ namespace DungeonMaster.Scripts
                 maxSize: maxSize
             );
         }
+        
 
         public override Enemy SpawnEnemy(Vector3 position)
         {
@@ -47,8 +48,6 @@ namespace DungeonMaster.Scripts
             enemy.Init(_skeletonPool, position, MyMultiplier);
             return enemy;
         }
-
-        
 
 
         public override void DestroyMobs()
@@ -66,6 +65,5 @@ namespace DungeonMaster.Scripts
 
             activeSkeletons.Clear();
         }
-        
     }
 }

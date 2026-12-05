@@ -7,7 +7,7 @@ namespace DungeonMaster.Scripts
     {
         public static event Action<int> OnPlayerHit;
 
-        public void PlayerHit(int damage)
+        protected static void PlayerHit(int damage)
         {
             OnPlayerHit?.Invoke(damage);
         }

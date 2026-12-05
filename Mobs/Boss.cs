@@ -180,6 +180,8 @@ namespace DungeonMaster.Scripts
 
         protected override void Die()
         {
+            if (!IsAlive) return;
+            IsAlive = false;
             StartCoroutine(BossAnimation());
             OnBossDeath?.Invoke(transform.position);
         }

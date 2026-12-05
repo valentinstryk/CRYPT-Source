@@ -8,7 +8,7 @@ namespace DungeonMaster.Scripts
 
     {
         private IObjectPool<Bullet> _myPool;
-        public float delay = 2f;
+        [SerializeField] private float delay = 2f;
 
         public IObjectPool<Bullet> MyPool
         {

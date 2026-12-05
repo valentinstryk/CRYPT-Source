@@ -8,11 +8,12 @@ namespace DungeonMaster.Scripts
     {
         #region Fields
 
-        [SerializeField] private Gun[] guns;
+        [SerializeField] private WeaponCatalogSO catalog;
         [SerializeField] private Gun selectedGun;
+        [SerializeField] private LayerMask targetMask;
+        [SerializeField] private Transform weaponHolder;
         private Camera _playerCamera;
         private Gun _selectedGunObj;
-        [SerializeField] private LayerMask targetMask;
         private bool _canCheck = false;
 
         private PlayerCoins _playerCoins;
@@ -27,17 +28,16 @@ namespace DungeonMaster.Scripts
         void Awake()
         {
             targetMask = LayerMask.GetMask("Weapon");
-            selectedGun.isEquipped = true;
             _playerCamera = FindFirstObjectByType<Camera>();
             _playerCoins = FindFirstObjectByType<PlayerCoins>();
         }
 
-        void OnEnable() => TreasureRoomBehaviour.PlayerVisited += CanCheck;
-
         void Start()
         {
-            WeaponSwitched?.Invoke(selectedGun);
+            SwitchWeapon(selectedGun.weapon);
         }
+
+        void OnEnable() => TreasureRoomBehaviour.PlayerVisited += CanCheck;
 
 
         void Update()
@@ -67,28 +67,27 @@ namespace DungeonMaster.Scripts
                 if (Input.GetKeyDown(KeyCode.E) &&
                     _playerCoins.PlayerCoinAmount >= weaponObj.weapon.cost)
                 {
-                    SwitchWeapon(weaponObj);
+                    SwitchWeapon(weaponObj.weapon);
                     weaponObj.gameObject.SetActive(false);
                 }
             }
         }
 
-        private void SwitchWeapon(Gun targetGun)
+        private void SwitchWeapon(WeaponData weapon)
         {
-            foreach (var t in guns)
+            foreach (var t in catalog.allWeapons)
             {
-                if (t.weapon == targetGun.weapon)
+                if (t == weapon)
                 {
-                    foreach (var g in guns)
+                    foreach (Transform w in weaponHolder)
                     {
-                        g.gameObject.SetActive(false);
-                        g.isEquipped = false;
+                        if (w.GetComponentInParent<Gun>()) Destroy(w.gameObject);
                     }
 
-                    selectedGun = t;
+                    selectedGun = Instantiate(t.prefab, weaponHolder);
                     selectedGun.gameObject.SetActive(true);
                     selectedGun.isEquipped = true;
-                    selectedGun.GunInformation.enabled = false;
+                    selectedGun.GunInformation.gameObject.SetActive(false);
                     selectedGun.GetComponent<BoxCollider>().enabled = false;
                     selectedGun.GetComponent<SwayAndBob>().enabled = true;
 

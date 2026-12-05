@@ -99,9 +99,9 @@ namespace DungeonMaster.Scripts
         {
             enemySource.PlayOneShot(SoundManager.Instance.SoundCollection.MeleeSwing);
         }
-        
+
         #endregion
-        
+
         #region PrivateMethods
 
         private IEnumerator StartAttack()
@@ -153,11 +153,12 @@ namespace DungeonMaster.Scripts
 
         protected override void Die()
         {
+            if (!IsAlive) return;
             DieEffects();
-
             _skeletonPull.Release(this);
+            IsAlive = false;
         }
-        
+
         #endregion
     }
 }

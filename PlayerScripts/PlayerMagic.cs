@@ -6,102 +6,31 @@ namespace DungeonMaster.Scripts
 {
     public class PlayerMagic : MonoBehaviour
     {
-        [SerializeField] private MagicMissile magicMissile;
-        [SerializeField] private Transform magicMissileTransform;
-        [SerializeField] private float spellCooldown = 2f;
-        private Camera _playerCamera;
-        private float _nextTimeToFire;
-        private int _mana;
-        [SerializeField] private int maxMana = 100;
-        [SerializeField] private GameObject shoutEffect;
+        public int Mana { get; private set; }
+        [SerializeField] protected int maxMana = 100;
 
-        [SerializeField] private bool echoEnabled = false;
-        [SerializeField] private float echoDelay = 2f;
-
-        public static event Action SpellUsed;
-
-        private void sAwake()
+        protected virtual void Start()
         {
-            _mana = maxMana;
-            GameUIManager.Instance.UpdatePlayerMana(_mana);
-            _playerCamera = Camera.main;
+            Mana = maxMana;
+            GameUIManager.Instance.UpdatePlayerMana(Mana);
         }
 
-        private void Update()
-        {
-            if (Input.GetKeyDown(KeyCode.Mouse1) && Time.time > _nextTimeToFire && _mana > 0)
-            {
-                ShoutSpell();
-                SpellUsed?.Invoke();
-            }
-        }
-
-        private void ShoutSpell()
-        {
-            if (_mana < 20) return;
-            CastSpell();
-            if (echoEnabled)
-            {
-                StartCoroutine(EchoDelay());
-            }
-
-            _nextTimeToFire = Time.time + spellCooldown;
-            _mana -= 20;
-
-            GameUIManager.Instance.UpdatePlayerMana(_mana);
-        }
-
-        private void CastSpell()
-        {
-            var shootingDirection = CalculateDirection().normalized;
-
-            var tempMissile = Instantiate(magicMissile, magicMissileTransform.position, Quaternion.identity,
-                magicMissileTransform);
-            tempMissile.GetComponent<Rigidbody>().AddForce(shootingDirection * 1000, ForceMode.Impulse);
-
-            var magicEffect = Instantiate(shoutEffect, tempMissile.transform.position, Quaternion.identity,
-                tempMissile.transform);
-
-            SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.ShoutSound);
-        }
-
-        private Vector3 CalculateDirection()
-        {
-            Ray ray = _playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 9));
-            Vector3 targetPoint;
-            RaycastHit hit;
-            if (Physics.Raycast(ray, out hit))
-            {
-                targetPoint = hit.point;
-            }
-            else
-            {
-                targetPoint = ray.GetPoint(100);
-            }
-
-            Vector3 direction = targetPoint - magicMissileTransform.position;
-            return direction;
-        }
-
-        IEnumerator EchoDelay()
-        {
-            yield return new WaitForSeconds(echoDelay);
-            CastSpell();
-        }
-
-        private void SwitchEchoStatus()
-        {
-            echoEnabled = !echoEnabled;
-        }
 
         private void RestoreMana(object sender, int value)
         {
             if (sender is ManaPickUp)
             {
-                _mana += value;
-                _mana = Mathf.Clamp(_mana, 0, maxMana);
-                GameUIManager.Instance.UpdatePlayerMana(_mana);
+                Mana += value;
+                Mana = Mathf.Clamp(Mana, 0, maxMana);
+                GameUIManager.Instance.UpdatePlayerMana(Mana);
             }
+        }
+
+        private void CalculateMana(SpellSO spell)
+        {
+            Mana -= spell.ManaCost;
+            Mana = Mathf.Clamp(Mana, 0, maxMana);
+            GameUIManager.Instance.UpdatePlayerMana(Mana);
         }
 
         private void UpdateMaxMana(int value)
@@ -109,17 +38,25 @@ namespace DungeonMaster.Scripts
             maxMana += value;
         }
 
-        void OnEnable()
+        private void IgnoreManaCalculation(SpellSO spell)
         {
-            EchoSO.EnableEcho += SwitchEchoStatus;
+            Mana += spell.ManaCost;
+            Mana = Mathf.Clamp(Mana, 0, maxMana);
+        }
+
+        private void OnEnable()
+        {
             ManaUp.PlayerMaxManaIncreased += UpdateMaxMana;
+            SpellSO.SpellCasted += CalculateMana;
+            SpellController.IgnoreManaCost += IgnoreManaCalculation;
             ManaPickUp.BonusApplied += RestoreMana;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
-            EchoSO.EnableEcho -= SwitchEchoStatus;
             ManaUp.PlayerMaxManaIncreased -= UpdateMaxMana;
+            SpellSO.SpellCasted -= CalculateMana;
+            SpellController.IgnoreManaCost -= IgnoreManaCalculation;
             ManaPickUp.BonusApplied -= RestoreMana;
         }
     }

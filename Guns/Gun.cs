@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using JetBrains.Annotations;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -36,7 +37,6 @@ namespace DungeonMaster.Scripts
         [Header("Gun Effects")]
         [SerializeField] GameObject shotEffect;
         [SerializeField] protected GameObject hitEffect;
-        [SerializeField] private GameObject gunAttributes;
         [SerializeField] private TextMeshPro gunInformation;
         private Animator _animator;
         private Camera _playerCamera;
@@ -55,19 +55,22 @@ namespace DungeonMaster.Scripts
         private readonly HashSet<GameObject> _hitObj = new HashSet<GameObject>();
         private Coroutine _reloadCoroutine;
 
+        public static event Action<bool> Inspect;
+
         #endregion
 
         #region UnityFunctions
 
         void Awake()
         {
+            bulletHolder = GameObject.FindGameObjectWithTag("PlayerBulletHolder").transform;
             gunInformation = transform.GetComponentInChildren<TextMeshPro>(true);
             _playerCamera = Camera.main;
             _bulletPool = new ObjectPool<Bullet>(CreateBullet, OnBulletGet, OnBulletRelease, OnBulletDestroy,
                 collectionCheck, defaultCapacity, maxSize);
             _animator = GetComponentInChildren<Animator>();
 
-            if (!isEquipped) transform.GetComponent<SwayAndBob>().enabled = false;
+           // if (!isEquipped) transform.GetComponent<SwayAndBob>().enabled = false;
         }
 
         void Start()
@@ -208,16 +211,18 @@ namespace DungeonMaster.Scripts
 
         IEnumerator InfoPopUpDelay()
         {
+            Inspect?.Invoke(true);
             _inspect = true;
             yield return new WaitForSeconds(0.4f);
             _reloadCoroutine = null;
-            gunAttributes.SetActive(true);
         }
 
         IEnumerator InfoPopOffDelay()
         {
             yield return new WaitForSeconds(0.5f);
+
             _reloadCoroutine = null;
+            Inspect?.Invoke(false);
             _inspect = false;
         }
 
@@ -231,7 +236,7 @@ namespace DungeonMaster.Scripts
             if (!isEquipped) return;
             if (Input.GetKey(KeyCode.F))
             {
-                if (!gunAttributes.activeSelf && _reloadCoroutine == null)
+                if (_reloadCoroutine == null)
                 {
                     StartCoroutine(InfoPopUpDelay());
                     _animator.SetBool("Inspect", true);
@@ -241,10 +246,10 @@ namespace DungeonMaster.Scripts
             else
             {
                 _animator.SetBool("Inspect", false);
-                if (gunAttributes.activeSelf && _reloadCoroutine == null)
+                if (_reloadCoroutine == null)
                 {
                     StartCoroutine(InfoPopOffDelay());
-                    gunAttributes.SetActive(false);
+                    //gunAttributes.SetActive(false);
                 }
             }
         }

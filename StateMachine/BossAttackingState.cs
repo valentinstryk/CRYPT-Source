@@ -4,42 +4,43 @@ namespace DungeonMaster.Scripts.StateMachine
 {
     public class BossAttackingState : EnemyBaseState
     {
-        private Boss boss;
-        private PlayerMovement player;
+        private readonly Boss _boss;
+        private readonly PlayerMovement _player;
 
-        public BossAttackingState(Boss boss, EnemyStateManager manager, PlayerController playerController) : base(boss, manager, playerController)
+        public BossAttackingState(Boss boss, EnemyStateManager manager, PlayerController playerController) : base(boss,
+            manager, playerController)
         {
-            player = GameObject.FindFirstObjectByType<PlayerMovement>();
-            this.boss = boss;
+            _player = GameObject.FindFirstObjectByType<PlayerMovement>();
+            this._boss = boss;
         }
 
         public override void EnterState()
         {
-            boss.animator.SetTrigger("Rage");
+            _boss.animator.SetTrigger("Rage");
             SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.BossRoar);
         }
 
-        public override void UpdateState()
+        protected override void UpdateState()
         {
             base.UpdateState();
-            var playerDirection = player.transform.position - enemy.transform.position;
-            boss.EnemyRotation(playerDirection);
-            enemy.Move(playerDirection.normalized * enemy.CurrentSpeed);
-            
-            if (checkDistance <= boss.MeleeDistance && boss.MeleeAvailable)
+            var playerDirection = _player.transform.position - Enemy.transform.position;
+            _boss.EnemyRotation(playerDirection);
+            Enemy.Move(playerDirection.normalized * Enemy.CurrentSpeed);
+
+            if (CheckDistance <= _boss.MeleeDistance && _boss.MeleeAvailable)
             {
-                boss.EnemyRotation(playerDirection);
-                boss.MeleeAttack();
+                _boss.EnemyRotation(playerDirection);
+                _boss.MeleeAttack();
             }
 
-            if (checkDistance >= boss.RangeDistance && boss.RangeAvailable)
+            if (CheckDistance >= _boss.RangeDistance && _boss.RangeAvailable)
             {
-                boss.EnemyRotation(playerDirection);
-                boss.RangeAttack();
+                _boss.EnemyRotation(playerDirection);
+                _boss.RangeAttack();
             }
         }
 
-        public override void PhysicsUpdate()
+        protected override void PhysicsUpdate()
         {
         }
     }

@@ -6,7 +6,7 @@ namespace DungeonMaster.Scripts.StateMachine
     {
         
         private bool _isAttacked;
-        private float nextTimeToAttack;
+        private float _nextTimeToAttack;
        
    
 
@@ -18,34 +18,34 @@ namespace DungeonMaster.Scripts.StateMachine
         {
         }
 
-        public override void UpdateState()
+        protected override void UpdateState()
         {
             base.UpdateState();
-            enemy.EnemyRotation((Player.Movement.transform.position - enemy.transform.position).normalized);
-            if (checkDistance > enemy.CurrentAggroRadius)
+            Enemy.EnemyRotation((Player.Movement.transform.position - Enemy.transform.position).normalized);
+            if (CheckDistance > Enemy.CurrentAggroRadius)
             {
-                enemy.StateMachine.SwitchState(enemy.ChaseState);
+                Enemy.StateMachine.SwitchState(Enemy.ChaseState);
             }
 
             else if (CanAttack())
             {
-                if (enemy.CheckAnimationStatus()) return;
-                enemy.Attack();
-                enemy.StopAction();
-                nextTimeToAttack = Time.time + enemy.CurrentAttackCooldown;
+                if (Enemy.CheckAnimationStatus()) return;
+                Enemy.Attack();
+                Enemy.StopAction();
+                _nextTimeToAttack = Time.time + Enemy.CurrentAttackCooldown;
             }
         }
 
-        public override void PhysicsUpdate()
+        protected override void PhysicsUpdate()
         {
         }
 
         private bool CanAttack()
         {
-            return Time.time > nextTimeToAttack &&
-                   checkDistance <= enemy.CurrentAggroRadius &&
-                   !enemy.Rb.isKinematic &&
-                   enemy.CanAttack;
+            return Time.time > _nextTimeToAttack &&
+                   CheckDistance <= Enemy.CurrentAggroRadius &&
+                   !Enemy.Rb.isKinematic &&
+                   Enemy.CanAttack;
         }
     }
 }

@@ -4,15 +4,15 @@ using UnityEngine;
 
 public class EnemyBaseState
 {
-    public Enemy enemy;
-    public EnemyStateManager manager;
-    protected float checkDistance;
-    protected PlayerController Player;
+    protected Enemy Enemy;
+    public EnemyStateManager Manager;
+    protected float CheckDistance;
+    protected readonly PlayerController Player;
 
     public EnemyBaseState(Enemy enemy, EnemyStateManager manager, PlayerController playerController)
     {
-        this.enemy = enemy;
-        this.manager = manager;
+        this.Enemy = enemy;
+        this.Manager = manager;
         Player = playerController;
     }
 
@@ -23,9 +23,9 @@ public class EnemyBaseState
 
     public void EnemyAction()
     {
-        if (enemy.CheckAnimationStatus() || !enemy.IsAlive || enemy.Rb.isKinematic)
+        if (Enemy.CheckAnimationStatus() || !Enemy.IsAlive || Enemy.Rb.isKinematic)
         {
-            enemy.StopAction();
+            Enemy.StopAction();
             return;
         }
 
@@ -33,12 +33,12 @@ public class EnemyBaseState
     }
 
 
-    public virtual void UpdateState()
+    protected virtual void UpdateState()
     {
-        checkDistance = Vector3.Distance(Player.transform.position, enemy.transform.position);
+        CheckDistance = Vector3.Distance(Player.transform.position, Enemy.transform.position);
     }
 
-    public virtual void PhysicsUpdate()
+    protected virtual void PhysicsUpdate()
     {
     }
 }

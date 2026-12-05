@@ -5,22 +5,13 @@ namespace DungeonMaster.Scripts
 {
     public class ScoreManager : MonoBehaviour
     {
-        // private int _floorsCount;
-        private float _secondsCount;
-        private float _minuteCount;
-        private int _killsCount;
-        private int _damageCount;
-        private int _coinsAmount;
-        private int _spellsUsed;
-        private int _weaponFound;
-
-        public float SecondsCount => _secondsCount;
-        public float MinutesCount => _minuteCount;
-        public int KillsCount => _killsCount;
-        public int DamageCount => _damageCount;
-        public int CoinsAmount => _coinsAmount;
-        public int SpellsUsed => _spellsUsed;
-        public int WeaponFound => _weaponFound;
+        public float SecondsCount { get; private set; }
+        public float MinutesCount { get; private set; }
+        public int KillsCount { get; private set; }
+        public int DamageCount { get; private set; }
+        public int CoinsAmount { get; private set; }
+        public int SpellsUsed { get; private set; }
+        public int WeaponFound { get; private set; }
 
 
         private Action<int> _handler;
@@ -34,7 +25,7 @@ namespace DungeonMaster.Scripts
 
         void CountKills()
         {
-            _killsCount++;
+            KillsCount++;
         }
 
         protected void Update()
@@ -44,32 +35,32 @@ namespace DungeonMaster.Scripts
 
         void CountTime()
         {
-            _secondsCount += Time.deltaTime;
-            if (_secondsCount >= 60)
+            SecondsCount += Time.deltaTime;
+            if (SecondsCount >= 60)
             {
-                _minuteCount++;
-                _secondsCount = 0;
+                MinutesCount++;
+                SecondsCount = 0;
             }
         }
 
         void CountDamage(int value)
         {
-            _damageCount += value;
+            DamageCount += value;
         }
 
         void CountCoins(int value)
         {
-            _coinsAmount += value;
+            CoinsAmount += value;
         }
 
-        void CountSpells()
+        void CountSpells(SpellSO spell)
         {
-            _spellsUsed++;
+            SpellsUsed++;
         }
 
         void CountWeapons()
         {
-            _weaponFound++;
+            WeaponFound++;
         }
 
         void OnEnable()
@@ -77,7 +68,7 @@ namespace DungeonMaster.Scripts
             Enemy.OnEnemyDeath += _handler;
             Enemy.OnEnemyDeath += CountCoins;
             Enemy.EnemyHit += CountDamage;
-            PlayerMagic.SpellUsed += CountSpells;
+            SpellSO.SpellCasted += CountSpells;
             WeaponSwitching.WeaponSwitched += _gunHandler;
         }
 
@@ -86,7 +77,7 @@ namespace DungeonMaster.Scripts
             Enemy.OnEnemyDeath -= _handler;
             Enemy.OnEnemyDeath -= CountCoins;
             Enemy.EnemyHit -= CountDamage;
-            PlayerMagic.SpellUsed -= CountSpells;
+            SpellSO.SpellCasted -= CountSpells;
             WeaponSwitching.WeaponSwitched -= _gunHandler;
         }
     }

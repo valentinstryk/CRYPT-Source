@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -8,31 +7,32 @@ namespace DungeonMaster.Scripts
 {
     public class EnemyBullet : Attackable
     {
-        private IObjectPool<EnemyBullet> enemyPool;
-        private bool damageDisabled = false;
+        private IObjectPool<EnemyBullet> _enemyPool;
         private Ghost _ghostSource;
         [SerializeField] private LayerMask layerMask;
 
         public IObjectPool<EnemyBullet> EnemyPool
         {
-            set => enemyPool = value;
+            set => _enemyPool = value;
         }
 
-        void OnTriggerEnter(Collider other)
+       private void OnTriggerEnter(Collider other)
         {
             if (other.GetComponent<PlayerHealth>() == true)
             {
-                enemyPool.Release(this);
+                _enemyPool.Release(this);
                 PlayerHit(_ghostSource.CurrentDamage);
             }
 
-            else if ((layerMask.value & (1 << other.gameObject.layer)) != 0)
-            {
-                enemyPool.Release(this);
-            }
+            else StartCoroutine(DestroyingCoroutine());
         }
 
-      
+        private IEnumerator DestroyingCoroutine()
+        {
+            yield return new WaitForSeconds(5f);
+            Destroy(gameObject);
+        }
+
         public void SetSource(Ghost ghost)
         {
             _ghostSource = ghost;

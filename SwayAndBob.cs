@@ -4,46 +4,47 @@ namespace DungeonMaster.Scripts
 {
     public class SwayAndBob : MonoBehaviour
     {
-        float amplitude = 0.1f;
-        float frequency = 5f;
-        public Vector3 startPos;
-        public PlayerMovement playerMovement;
+        [SerializeField] private float amplitude = 0.1f;
+        [SerializeField] private float frequency = 5f;
+        private Vector3 _startPos;
+        private PlayerMovement _playerMovement;
 
 
-        void Start()
+        private void Start()
         {
-            startPos = transform.localPosition;
+            _startPos = transform.localPosition;
+            _playerMovement = FindFirstObjectByType<PlayerMovement>();
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
-            if (playerMovement._characterController.velocity.magnitude > 0.1f)
+            if (_playerMovement.CharacterController.velocity.magnitude > 0.1f)
             {
                 amplitude = 0.01f;
                 frequency = 6f;
                 PlayMotion();
             }
 
-            if (playerMovement.isRunning)
+            if (_playerMovement.isRunning)
             {
                 amplitude = 0.02f;
                 frequency = 8f;
                 PlayMotion();
             }
 
-            if (playerMovement._characterController.velocity.magnitude < 0.1f)
+            if (_playerMovement.CharacterController.velocity.magnitude < 0.1f)
             {
                 ResetMotion();
             }
         }
 
-        void PlayMotion()
+        private void PlayMotion()
         {
             transform.localPosition = Motion();
             ResetMotion();
         }
 
-        Vector3 Motion()
+        private Vector3 Motion()
         {
             Vector3 pos = Vector3.zero;
             pos.y = Mathf.Sin(Time.time * frequency) * amplitude;
@@ -51,10 +52,10 @@ namespace DungeonMaster.Scripts
             return pos;
         }
 
-        void ResetMotion()
+        private void ResetMotion()
         {
-            if (transform.position == startPos) return;
-            transform.localPosition = Vector3.Lerp(transform.localPosition, startPos, Time.deltaTime * 1f);
+            if (transform.position == _startPos) return;
+            transform.localPosition = Vector3.Lerp(transform.localPosition, _startPos, Time.deltaTime * 1f);
         }
     }
 }

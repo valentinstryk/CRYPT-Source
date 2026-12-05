@@ -10,7 +10,7 @@ namespace DungeonMaster.Scripts
         protected Enemy.InitParameters MyMultiplier;
 
 
-        protected virtual void Awake()
+        protected virtual void Start()
         {
             MyMultiplier.MvSpeed = 1;
             MyMultiplier.AtSpeed = 1;
@@ -25,15 +25,15 @@ namespace DungeonMaster.Scripts
             return enemy;
         }
 
-        void ReturnValues(Enemy.InitParameters parameters)
+        private void ReturnValues(Enemy.InitParameters parameters)
         {
             MyMultiplier = parameters;
         }
 
         public abstract void DestroyMobs();
 
-        void OnEnable() => EnemyUpgrader.EnemyScale += ReturnValues;
+        private void OnEnable() => EnemyUpgrader.EnemyScale += ReturnValues;
 
-        void OnDisable() => EnemyUpgrader.EnemyScale -= ReturnValues;
+        private void OnDisable() => EnemyUpgrader.EnemyScale -= ReturnValues;
     }
 }

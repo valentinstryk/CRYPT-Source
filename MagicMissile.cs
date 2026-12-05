@@ -5,19 +5,23 @@ namespace DungeonMaster.Scripts
 {
     public class MagicMissile : MonoBehaviour
     {
-        void OnTriggerEnter(Collider other)
+        private void Awake()
+        {
+            StartCoroutine(DestroyMissile());
+        }
+
+       private void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponent<EnemyRagdoll>()) return;
             var r = other.gameObject.GetComponent<Rigidbody>();
             other.gameObject.GetComponent<EnemyRagdoll>().EnableRagdoll();
             r.AddForce(-r.linearVelocity * 500, ForceMode.Impulse);
-            StartCoroutine(DestroyMissile());
         }
 
-        IEnumerator DestroyMissile()
+        private IEnumerator DestroyMissile()
         {
             yield return new WaitForSeconds(1.5f);
-            Destroy(gameObject);
+            Destroy(transform.gameObject);
         }
 
         /* void OnCollisionEnter(Collision collision)

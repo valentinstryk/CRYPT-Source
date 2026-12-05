@@ -7,43 +7,37 @@ namespace DungeonMaster.Scripts
     {
         [SerializeField] private AudioSource SFX;
         [SerializeField] private AudioSource Music;
-        [SerializeField] private AudioSource Sounds3D;
-
-        [SerializeField] private SoundCollection soundCollection;
         public static SoundManager Instance;
-        private AudioClip musicClip;
-        
-        public SoundCollection SoundCollection => soundCollection;
+        private AudioClip _musicClip;
+        [field: SerializeField] public SoundCollection SoundCollection { get; private set; }
+        private int _currentClip = 1;
 
-        private int currentClip = 1;
-
-        void Awake()
+        private void Start()
         {
             Instance = this;
             PlayMusicSound();
         }
-
 
         public void PlayFxSound(AudioClip clip)
         {
             SFX.PlayOneShot(clip);
         }
 
-        public void PlayMusicSound()
+        private void PlayMusicSound()
         {
             Debug.Log("Music");
             Music.Play();
         }
 
-        public void UpgradeMusicTier()
+        private void UpgradeMusicTier()
         {
-            if (currentClip == 4) return;
-            musicClip = soundCollection.Music[currentClip++];
-            Music.clip = musicClip;
+            if (_currentClip == 4) return;
+            _musicClip = SoundCollection.Music[_currentClip++];
+            Music.clip = _musicClip;
             Music.Play();
         }
 
-        void OnEnable() => UpgradeManager.UpgradeClosed += UpgradeMusicTier;
-        void OnDisable() => UpgradeManager.UpgradeClosed -= UpgradeMusicTier;
+        private void OnEnable() => UpgradeManager.UpgradeClosed += UpgradeMusicTier;
+        private void OnDisable() => UpgradeManager.UpgradeClosed -= UpgradeMusicTier;
     }
 }

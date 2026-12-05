@@ -4,34 +4,34 @@ namespace DungeonMaster.Scripts.StateMachine
 {
     public class BossChaseState : EnemyBaseState
     {
-        private PlayerMovement player;
-        private Boss boss;
+        private readonly PlayerMovement _player;
+        private readonly Boss _boss;
 
         public BossChaseState(Boss boss, EnemyStateManager manager, PlayerController playerController) : base(boss, manager, playerController)
         {
-            player = GameObject.FindFirstObjectByType<PlayerMovement>();
-            this.boss = boss;
+            _player = GameObject.FindFirstObjectByType<PlayerMovement>();
+            this._boss = boss;
         }
 
         public override void EnterState()
         {
         }
 
-        public override void UpdateState()
+        protected override void UpdateState()
         {
             base.UpdateState();
-            var playerDirection = player.transform.position - enemy.transform.position;
+            var playerDirection = _player.transform.position - Enemy.transform.position;
             playerDirection.y = 0f;
 
-            enemy.EnemyRotation(playerDirection);
-            enemy.Move(playerDirection.normalized * enemy.CurrentSpeed);
-            if (checkDistance <= boss.CurrentAggroRadius)
+            Enemy.EnemyRotation(playerDirection);
+            Enemy.Move(playerDirection.normalized * Enemy.CurrentSpeed);
+            if (CheckDistance <= _boss.CurrentAggroRadius)
             {
-                boss.StateMachine.SwitchState(boss.BossAttacking);
+                _boss.StateMachine.SwitchState(_boss.BossAttacking);
             }
         }
 
-        public override void PhysicsUpdate()
+        protected override void PhysicsUpdate()
         {
         }
     }

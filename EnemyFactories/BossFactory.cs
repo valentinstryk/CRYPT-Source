@@ -4,7 +4,7 @@ namespace DungeonMaster.Scripts
 {
     public class BossFactory : EnemyFactory
     {
-        public Boss boss;
+        [SerializeField]private Boss boss;
 
         public override Enemy SpawnEnemy(Vector3 position)
         {

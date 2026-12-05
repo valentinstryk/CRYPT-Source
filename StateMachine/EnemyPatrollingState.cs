@@ -6,9 +6,7 @@ namespace DungeonMaster.Scripts.StateMachine
     {
         private Vector3 _direction;
         private Vector3 _targetPos;
-        [SerializeField] private float _newPointCooldown;
-        [SerializeField] private float _readyToGo = 2f;
-        [SerializeField] private Vector3 _startPos;
+        private Vector3 _startPos;
         private float _currentTimer = 5f;
         private bool _isWaiting = false;
 
@@ -21,61 +19,68 @@ namespace DungeonMaster.Scripts.StateMachine
         public override void EnterState()
         {
             base.EnterState();
-            _startPos = enemy.transform.position;
+            _startPos = Enemy.transform.position;
             _targetPos = GetRandomPointInCircle();
         }
 
-        public override void UpdateState()
+        protected override void UpdateState()
         {
             base.UpdateState();
-            if (!_isWaiting && !enemy.Rb.isKinematic)
+            switch (_isWaiting)
             {
-                _direction = _targetPos - enemy.transform.position;
-                _direction.y = 0;
-                enemy.EnemyRotation(_direction);
-                enemy.Move(_direction.normalized * enemy.CurrentMovementRange);
-                if (_direction.sqrMagnitude < 0.02f)
+                case false when !Enemy.Rb.isKinematic:
                 {
-                    enemy.Move(Vector3.zero);
+                    _direction = _targetPos - Enemy.transform.position;
+                    _direction.y = 0;
+                    Enemy.EnemyRotation(_direction);
+                    Enemy.Move(_direction.normalized * Enemy.CurrentMovementRange);
+                    if (_direction.sqrMagnitude < 0.02f)
+                    {
+                        Enemy.Move(Vector3.zero);
 
-                    _targetPos = GetRandomPointInCircle();
-                    _isWaiting = true;
-                    _currentTimer = 5f;
+                        _targetPos = GetRandomPointInCircle();
+                        _isWaiting = true;
+                        _currentTimer = 5f;
+                    }
+
+                    break;
+                }
+                case true when !Enemy.Rb.isKinematic:
+                {
+                    Enemy.Move(Vector3.zero);
+
+                    _currentTimer -= Time.deltaTime;
+
+                    if (_currentTimer <= 0)
+                    {
+                        _isWaiting = false;
+                    }
+
+                    break;
                 }
             }
-            else if (_isWaiting && !enemy.Rb.isKinematic)
+
+            if (Enemy.isBoss && Enemy.playerEnteredRoom)
             {
-                enemy.Move(Vector3.zero);
-
-                _currentTimer -= Time.deltaTime;
-
-                if (_currentTimer <= 0)
-                {
-                    _isWaiting = false;
-                }
-            }
-
-            if (enemy.isBoss && enemy.playerEnteredRoom)
-            {
-                var boss = (Boss)enemy;
+                var boss = (Boss)Enemy;
                 boss.animator.SetTrigger("Rage");
-                enemy.StateMachine.SwitchState((boss.BossAttacking));
+                Enemy.StateMachine.SwitchState((boss.BossAttacking));
             }
 
-            else if (enemy.playerEnteredRoom)
+            else if (Enemy.playerEnteredRoom)
             {
-                enemy.StateMachine.SwitchState(enemy.ChaseState);
+                Enemy.StateMachine.SwitchState(Enemy.ChaseState);
             }
         }
 
-        public override void PhysicsUpdate()
+        protected override void PhysicsUpdate()
         {
             base.PhysicsUpdate();
         }
 
         private Vector3 GetRandomPointInCircle()
         {
-            Vector2 randomPoint = UnityEngine.Random.insideUnitCircle * enemy.CurrentMovementRange;
+            var randomPoint = UnityEngine.Random.insideUnitCircle * Enemy.CurrentMovementRange;
 
             return new Vector3(_startPos.x + randomPoint.x, _startPos.y, _startPos.z + randomPoint.y);
         }

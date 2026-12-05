@@ -4,33 +4,31 @@ namespace DungeonMaster.Scripts
 {
     public class DoorBehaviour : MonoBehaviour
     {
-        public RoomBehaviour room;
+        [SerializeField] private RoomBehaviour room;
         private bool _isOpen = false;
-        private Animator animator;
-        private AudioSource source;
-        private bool isPlayer = false;
+        private AudioSource _source;
+        private bool _isPlayer = false;
 
-        void Awake()
+        private void Awake()
         {
-            animator = GetComponent<Animator>();
-            source = GetComponent<AudioSource>();
+            _source = GetComponent<AudioSource>();
         }
 
-        void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
             if (!other.CompareTag("Player")) return;
-            isPlayer = true;
+            _isPlayer = true;
         }
 
-        void OnTriggerExit(Collider other)
+        private void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
-            isPlayer = false;
+            _isPlayer = false;
         }
 
-        void Update()
+        private void Update()
         {
-            if (!isPlayer) return;
+            if (!_isPlayer) return;
             if (Input.GetKeyDown(KeyCode.E) &&
                 (room.roomCleared || !room.visitedByPlayer || room.isTreasureRoom))
             {
@@ -38,7 +36,7 @@ namespace DungeonMaster.Scripts
                 Debug.Log("Дверь открыта");
                 transform.eulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y + 90,
                     transform.eulerAngles.z);
-                source.Play();
+                _source.Play();
 
                 _isOpen = true;
             }

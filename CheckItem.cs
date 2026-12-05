@@ -5,22 +5,22 @@ namespace DungeonMaster.Scripts
 {
     public class CheckItem : MonoBehaviour
     {
-        private Camera playerCamera;
+        private Camera _playerCamera;
         [SerializeField] private PlayerCoins playerCoins;
         [SerializeField] private LayerMask layerMask;
         [SerializeField] private bool canCheck = false;
 
         public static event Action<PickUp> ItemPickedUp;
 
-        void Awake()
+        private void Awake()
         {
-            playerCamera = Camera.main;
+            _playerCamera = Camera.main;
         }
 
-        void CheckPickUp()
+        private void CheckPickUp()
         {
             if (!canCheck) return;
-            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+            Ray ray = _playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
             RaycastHit hit;
 
             if (Physics.Raycast(ray, out hit, 10f, layerMask, QueryTriggerInteraction.Ignore))
@@ -36,22 +36,22 @@ namespace DungeonMaster.Scripts
             }
         }
 
-        void Update()
+        private void Update()
         {
             CheckPickUp();
         }
 
-        void CanCheck(bool flag)
+        private void CanCheck(bool flag)
         {
             canCheck = flag;
         }
 
-        void OnEnable()
+       private void OnEnable()
         {
             TreasureRoomBehaviour.PlayerVisited += CanCheck;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             TreasureRoomBehaviour.PlayerVisited -= CanCheck;
         }

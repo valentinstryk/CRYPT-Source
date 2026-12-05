@@ -8,14 +8,14 @@ namespace DungeonMaster.Scripts
     public class Restart : MonoBehaviour
     {
         public Button restartBtn;
-      
 
-        void Start()
+
+        private void Start()
         {
             restartBtn.onClick.AddListener(RestartAll);
         }
 
-        void RestartAll()
+        private static void RestartAll()
         {
             Time.timeScale = 1;
             Cursor.visible = false;

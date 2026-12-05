@@ -7,6 +7,7 @@ namespace DungeonMaster.Scripts
     public class Ghost : Enemy, IRange
     {
         #region Fields
+
         [Header("ProjectilePool")]
         private IObjectPool<EnemyBullet> _enemyBullets;
         [SerializeField] private EnemyBullet enemyBullet;
@@ -14,6 +15,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private int maxSize;
         [SerializeField] private int defaultCapacity;
         [SerializeField] private bool collectionCheck = true;
+        private Transform _projectileHolder;
 
         [Header("Basic")]
         private IObjectPool<Enemy> _enemyPool;
@@ -25,7 +27,7 @@ namespace DungeonMaster.Scripts
         private bool _timerStarted;
         private float _startTime;
         private bool _readyToAttack = false;
-        
+
         #endregion
 
 
@@ -35,6 +37,8 @@ namespace DungeonMaster.Scripts
         {
             base.Awake();
 
+
+            _projectileHolder = GameObject.FindGameObjectWithTag("EnemyBulletHolder").transform;
             _baseProjSpeed = enemyProjectileSpeed;
             _enemyBullets = new ObjectPool<EnemyBullet>(EnemyBulletCreation, OnEnemyBulletActive, OnEnemyBulletRelease,
                 OnEnemyBulletDestroy, collectionCheck, defaultCapacity, maxSize);
@@ -63,7 +67,8 @@ namespace DungeonMaster.Scripts
 
         private EnemyBullet EnemyBulletCreation()
         {
-            EnemyBullet eBullet = Instantiate(enemyBullet, enemyFirePoint.position, Quaternion.identity, transform);
+            EnemyBullet eBullet = Instantiate(enemyBullet, enemyFirePoint.position, Quaternion.identity,
+                _projectileHolder);
             eBullet.EnemyPool = _enemyBullets;
             eBullet.SetSource(this);
             return eBullet;
@@ -137,14 +142,14 @@ namespace DungeonMaster.Scripts
             Vector3 futureDirection;
             var bulletReachSpeed = distance / enemyProjectileSpeed;
 
-            if (playerMovement._characterController.velocity.sqrMagnitude < 0.2f)
+            if (playerMovement.CharacterController.velocity.sqrMagnitude < 0.2f)
             {
                 futureDirection = playerMovement.transform.position - enemyFirePoint.transform.position;
                 return futureDirection;
             }
 
             var futurePlayerPosition = playerMovement.transform.position +
-                                       playerMovement._characterController.velocity * bulletReachSpeed;
+                                       playerMovement.CharacterController.velocity * bulletReachSpeed;
             futureDirection = futurePlayerPosition - transform.position;
             //     var direction = playerHealth.transform.position - enemyFirePoint.position;
             return futureDirection;
@@ -169,6 +174,8 @@ namespace DungeonMaster.Scripts
 
         protected override void Die()
         {
+            if (!IsAlive) return;
+            IsAlive = false;
             DieEffects();
             _enemyPool.Release(this);
         }

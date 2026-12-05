@@ -6,24 +6,24 @@ namespace DungeonMaster.Scripts
 {
     public class EnemyRagdoll : MonoBehaviour
     {
-        public Rigidbody[] rigidbodies;
-        public Avatar avatar;
-        public List<Collider> ragdollParts;
-        public Rigidbody currentRigidBody;
-        public Animator animator;
+        [SerializeField] private Avatar avatar;
+        [SerializeField] private List<Collider> ragdollParts;
+        [SerializeField] private Transform enemyAnchor;
+        private Rigidbody[] _rigidbodies;
+        private Rigidbody _currentRigidbody;
+        private Animator _animator;
         private Vector3 _enemyPosition;
-        public Transform enemyAnchor;
 
-        void Awake()
+        private void Awake()
         {
-            currentRigidBody = GetComponent<Rigidbody>();
-            rigidbodies = GetComponentsInChildren<Rigidbody>();
-            animator = GetComponentInChildren<Animator>();
+            _currentRigidbody = GetComponent<Rigidbody>();
+            _rigidbodies = GetComponentsInChildren<Rigidbody>();
+            _animator = GetComponentInChildren<Animator>();
             SetRagdollParts();
             DisableAwakeRagdoll();
         }
 
-        void SetRagdollParts()
+        private void SetRagdollParts()
         {
             Collider[] colliders = this.gameObject.GetComponentsInChildren<Collider>();
             foreach (var c in colliders)
@@ -36,9 +36,9 @@ namespace DungeonMaster.Scripts
             }
         }
 
-        void DisableAwakeRagdoll()
+       private void DisableAwakeRagdoll()
         {
-            foreach (var r in rigidbodies)
+            foreach (var r in _rigidbodies)
             {
                 r.isKinematic = true;
             }
@@ -48,14 +48,14 @@ namespace DungeonMaster.Scripts
                 c.isTrigger = true;
             }
 
-            currentRigidBody.isKinematic = false;
-            animator.enabled = true;
-            animator.avatar = avatar;
+            _currentRigidbody.isKinematic = false;
+            _animator.enabled = true;
+            _animator.avatar = avatar;
         }
 
         public void DisableRagdoll()
         {
-            foreach (var r in rigidbodies)
+            foreach (var r in _rigidbodies)
             {
                 r.isKinematic = true;
             }
@@ -66,16 +66,16 @@ namespace DungeonMaster.Scripts
             }
 
             //transform.GetComponent<Enemy>().CanAttack = true;
-            currentRigidBody.isKinematic = false;
-            animator.enabled = true;
-            animator.avatar = avatar;
+            _currentRigidbody.isKinematic = false;
+            _animator.enabled = true;
+            _animator.avatar = avatar;
             _enemyPosition.y = transform.position.y;
             transform.position = _enemyPosition;
         }
 
         public void EnableRagdoll()
         {
-            foreach (var r in rigidbodies)
+            foreach (var r in _rigidbodies)
             {
                 r.isKinematic = false;
             }
@@ -85,13 +85,13 @@ namespace DungeonMaster.Scripts
                 c.isTrigger = false;
             }
 
-            currentRigidBody.isKinematic = true;
-            animator.enabled = false;
-            animator.avatar = null;
+            _currentRigidbody.isKinematic = true;
+            _animator.enabled = false;
+            _animator.avatar = null;
             StartCoroutine(RagdollRoutine());
         }
 
-        IEnumerator RagdollRoutine()
+        private IEnumerator RagdollRoutine()
         {
             yield return new WaitForSeconds(1.5f);
             _enemyPosition = enemyAnchor.transform.position;

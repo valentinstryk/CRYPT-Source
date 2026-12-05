@@ -8,18 +8,18 @@ namespace DungeonMaster.Scripts
     public class Portal : MonoBehaviour
     {
         public static event Action NewLevel;
-        public bool isActivated = false;
+        private bool _isActivated = false;
 
 
-        void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
-            if (isActivated) return;
+            if (_isActivated) return;
             if (!other.GetComponent<PlayerMovement>()) return;
             StartCoroutine(TriggerNextLevelRoutine());
-            isActivated = true;
+            _isActivated = true;
         }
 
-        IEnumerator TriggerNextLevelRoutine()
+        private IEnumerator TriggerNextLevelRoutine()
         {
             yield return new WaitForEndOfFrame();
 

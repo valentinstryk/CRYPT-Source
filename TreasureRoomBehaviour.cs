@@ -7,30 +7,30 @@ namespace DungeonMaster.Scripts
 {
     public class TreasureRoomBehaviour : RoomBehaviour
     {
-        public GameObject[] merchants;
-        public List<GameObject> activeMerchants = new List<GameObject>();
-        public bool playerEnteredTreasureRoom = false;
+        [SerializeField] private GameObject[] merchants;
+        private readonly List<GameObject> _activeMerchants = new();
+        private bool _playerEnteredTreasureRoom = false;
         public static event Action<bool> PlayerVisited;
 
-        void Awake()
+        private void Awake()
         {
             isTreasureRoom = true;
         }
 
-        void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponentInParent<PlayerController>()) return;
             visitedByPlayer = true;
-            playerEnteredTreasureRoom = true;
-            PlayerVisited?.Invoke(playerEnteredTreasureRoom);
+            _playerEnteredTreasureRoom = true;
+            PlayerVisited?.Invoke(_playerEnteredTreasureRoom);
         }
 
-        void OnTriggerExit(Collider other)
+        private void OnTriggerExit(Collider other)
         {
             if (!other.GetComponentInParent<PlayerController>()) return;
             visitedByPlayer = false;
-            playerEnteredTreasureRoom = false;
-            PlayerVisited?.Invoke(playerEnteredTreasureRoom);
+            _playerEnteredTreasureRoom = false;
+            PlayerVisited?.Invoke(_playerEnteredTreasureRoom);
         }
 
         public override void UpdateRoom(bool[] openedEntrances)
@@ -40,17 +40,17 @@ namespace DungeonMaster.Scripts
                 doors[i].SetActive(openedEntrances[i]);
                 walls[i].SetActive(!openedEntrances[i]);
                 merchants[i].SetActive(!openedEntrances[i]);
-                if (merchants[i].activeSelf) activeMerchants.Add(merchants[i]);
+                if (merchants[i].activeSelf) _activeMerchants.Add(merchants[i]);
             }
 
 
-            foreach (var m in activeMerchants)
+            foreach (var m in _activeMerchants)
             {
                 m.SetActive(false);
             }
 
-            int randomRange = Random.Range(0, activeMerchants.Count);
-            activeMerchants[randomRange].SetActive(true);
+            var randomRange = Random.Range(0, _activeMerchants.Count);
+            _activeMerchants[randomRange].SetActive(true);
         }
     }
 }

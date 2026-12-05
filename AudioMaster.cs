@@ -8,40 +8,38 @@ namespace DungeonMaster.Scripts
 {
     public class AudioMaster : MonoBehaviour
     {
-        public AudioMixer mixer;
-        public Slider musicSlider;
-        public Slider sfxSlider;
-        public Slider generalSlider;
-        
-        public TextMeshProUGUI musicText;
-        public TextMeshProUGUI sfxText;
-        public TextMeshProUGUI generalText;
+        [SerializeField] private AudioMixer mixer;
+        [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Slider generalSlider;
 
-        void Start()
+        [SerializeField] private TextMeshProUGUI musicText;
+        [SerializeField] private TextMeshProUGUI sfxText;
+        [SerializeField] private TextMeshProUGUI generalText;
+
+       private void Start()
         {
-            
             musicSlider.onValueChanged.AddListener(SetMusicVolume);
             sfxSlider.onValueChanged.AddListener(SetSfxVolume);
             generalSlider.onValueChanged.AddListener(SetGeneralVolume);
-            
         }
 
-        void SetMusicVolume(float value)
+        private void SetMusicVolume(float value)
         {
             mixer.SetFloat("MusicVolume", Mathf.Log10(value) * 20);
-            musicText.text = (value*100).ToString();
+            musicText.text = (value * 100).ToString();
         }
 
-        void SetSfxVolume(float value)
+        private void SetSfxVolume(float value)
         {
             mixer.SetFloat("SfxVolume", Mathf.Log10(value) * 20);
             sfxText.text = (value * 100).ToString();
         }
 
-        void SetGeneralVolume(float value)
+       private void SetGeneralVolume(float value)
         {
             mixer.SetFloat("GeneralVolume", Mathf.Log10(value) * 20);
-            generalText.text = (value*100).ToString();
+            generalText.text = (value * 100).ToString();
         }
     }
 }

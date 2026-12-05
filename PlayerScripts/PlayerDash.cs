@@ -11,6 +11,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private float dashSpeed;
         [SerializeField] private float dashTime;
         [SerializeField] private bool hitImmune = false;
+        [SerializeField] private float dashCost;
         public static event Action PlayerDashed;
 
         private void Awake()
@@ -20,10 +21,9 @@ namespace DungeonMaster.Scripts
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.LeftAlt) && player.stamina >= 20 &&
-                player._characterController.velocity.magnitude > 0.1f)
+            if (Input.GetKeyDown(KeyCode.LeftAlt) &&
+                player.CharacterController.velocity.magnitude > 0.1f)
             {
-                player.stamina -= 20;
                 SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.DashSound);
                 StartCoroutine(Dash());
             }
@@ -35,7 +35,7 @@ namespace DungeonMaster.Scripts
             PlayerDashed?.Invoke();
             while (Time.time < startTime + dashTime)
             {
-                player._characterController.Move(player.move * (dashSpeed * Time.deltaTime));
+                player.CharacterController.Move(player.Move * (dashSpeed * Time.deltaTime));
                 yield return null;
             }
         }

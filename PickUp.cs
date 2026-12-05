@@ -6,7 +6,7 @@ namespace DungeonMaster.Scripts
 {
     public abstract class PickUp : MonoBehaviour
     {
-        private Camera playerCamera;
+        private Camera _playerCamera;
         [SerializeField] protected int bonusValue;
         [SerializeField] protected int cost;
         [SerializeField] protected TextMeshPro costText; 

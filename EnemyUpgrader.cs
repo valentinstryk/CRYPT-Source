@@ -4,81 +4,70 @@ using UnityEngine;
 
 namespace DungeonMaster.Scripts
 {
-    public class Multipliers : MonoBehaviour
-    {
-        public static float increasedMovementSpeed = 1;
-        public static float increasedAttackSpeed = 1;
-        public static float increasedProjectileSpeed = 1;
-        public static float increasedDashDistance = 1;
-    }
-
     public class EnemyUpgrader : MonoBehaviour
     {
+        private float _increasedMovementSpeed = 1;
+        private float _increasedAttackSpeed = 1;
+        private float _increasedProjectileSpeed = 1;
+        private float _increasedDashDistance = 1;
+
         [SerializeField] private EnemyScaleSO enemyScale;
         [SerializeField] private Transform[] enemyTypes;
-        public Dictionary<string, int> upgradeCount = new();
-        private int _bonusValue = 1;
-        private int _currentValue = 1;
-
-        public Enemy enemy;
-
+        private Dictionary<string, int> upgradeCount = new();
+        private const int CurrentValue = 1;
 
         public static event Action<Enemy.InitParameters> EnemyScale;
 
 
-        void Awake()
+        private void Awake()
         {
             CreateUpgradeDictionary();
         }
 
 
-        void CreateUpgradeDictionary()
+        private void CreateUpgradeDictionary()
         {
-            upgradeCount.Add("AttackScale", _currentValue);
-            upgradeCount.Add("MovementScale", _currentValue);
-            upgradeCount.Add("ProjectileScale", _currentValue);
-            upgradeCount.Add("DashDistance", _currentValue);
-            Multipliers.increasedMovementSpeed = 1;
-            Multipliers.increasedAttackSpeed = 1;
-            Multipliers.increasedProjectileSpeed = 1;
-            Multipliers.increasedDashDistance = 1;
+            upgradeCount.Add("AttackScale", CurrentValue);
+            upgradeCount.Add("MovementScale", CurrentValue);
+            upgradeCount.Add("ProjectileScale", CurrentValue);
+            upgradeCount.Add("DashDistance", CurrentValue);
         }
 
 
-        void UpgradeCount(Vector3 none)
+        private void UpgradeCount(Vector3 none)
         {
             if (enemyScale.MaxMovementScale != upgradeCount["MovementScale"])
             {
-                Multipliers.increasedMovementSpeed += 0.050f;
+                _increasedMovementSpeed += 0.1f;
                 upgradeCount["MovementScale"]++;
             }
 
             if (enemyScale.MaxAttackScale != upgradeCount["AttackScale"])
             {
-                Multipliers.increasedAttackSpeed += 0.050f;
+                _increasedAttackSpeed += 0.1f;
                 upgradeCount["AttackScale"]++;
             }
 
             if (enemyScale.MaxProjectileScale != upgradeCount["ProjectileScale"])
             {
-                Multipliers.increasedProjectileSpeed += 0.050f;
+                _increasedProjectileSpeed += 0.1f;
                 upgradeCount["ProjectileScale"]++;
             }
 
             if (enemyScale.MaxDashDistanceScale != upgradeCount["DashDistance"])
             {
-                Multipliers.increasedDashDistance += 0.050f;
+                _increasedDashDistance += 0.1f;
                 upgradeCount["DashDistance"]++;
             }
 
-            Enemy.InitParameters parameters = new Enemy.InitParameters(Multipliers.increasedMovementSpeed,
-                Multipliers.increasedAttackSpeed, Multipliers.increasedProjectileSpeed,
-                Multipliers.increasedDashDistance);
+            var parameters = new Enemy.InitParameters(_increasedMovementSpeed,
+                _increasedAttackSpeed, _increasedProjectileSpeed,
+                _increasedDashDistance);
 
             EnemyScale?.Invoke(parameters);
         }
 
-        void OnEnable() => Boss.OnBossDeath += UpgradeCount;
-        void OnDisable() => Boss.OnBossDeath -= UpgradeCount;
+        private void OnEnable() => Boss.OnBossDeath += UpgradeCount;
+        private void OnDisable() => Boss.OnBossDeath -= UpgradeCount;
     }
 }

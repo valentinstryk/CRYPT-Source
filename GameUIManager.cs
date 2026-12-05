@@ -7,31 +7,36 @@ namespace DungeonMaster.Scripts
 {
     public class GameUIManager : MonoBehaviour
     {
-        [Header("BossUI")] [SerializeField] private Slider bossSlider;
+        [Header("BossUI")]
+        [SerializeField] private Slider bossSlider;
 
-        //public TextMeshProUGUI gunInformation;
-
-        [Header("LevelInfo")] public int currentLevelCount = 1;
+        [Header("LevelInfo")]
+        public int currentLevelCount = 1;
         [SerializeField] private TextMeshProUGUI curLevelInfo;
         [SerializeField] private Image descend;
 
-        [Header("PlayerUI")] [SerializeField] private GameObject hitIndication;
+        [Header("PlayerUI")] [SerializeField]
+        private GameObject hitIndication;
         [SerializeField] private Slider manaSlider;
         [SerializeField] private TextMeshProUGUI manaText;
         [SerializeField] private Slider healthSlider;
         [SerializeField] private SoundCollection soundCollection;
+        [SerializeField] private TextMeshProUGUI staminaText;
+        [SerializeField] private Slider staminaSlider;
 
-        [Header("PlayerScore")] [SerializeField]
-        private TextMeshProUGUI[] scoresValue;
-
+        [Header("PlayerScore")]
+        [SerializeField] private TextMeshProUGUI[] scoresValue;
         [SerializeField] private Image playerScoreImage;
         [SerializeField] private ScoreManager scoreManager;
+
+        [Header("GunUI")]
         [SerializeField] private TextMeshPro[] playerGunInfo;
+        [SerializeField] private GameObject gunAttributes;
 
 
         public static GameUIManager Instance;
 
-        void Awake()
+        private void Awake()
         {
             Instance = this;
         }
@@ -47,7 +52,7 @@ namespace DungeonMaster.Scripts
             bossSlider.gameObject.SetActive(true);
         }
 
-        public void HideBossUI()
+        private void HideBossUI()
         {
             bossSlider.gameObject.SetActive(false);
         }
@@ -68,14 +73,14 @@ namespace DungeonMaster.Scripts
             text.text = value.ToString();
         }
 
-        public IEnumerator TriggerHitIndicationCoroutine()
+        private IEnumerator TriggerHitIndicationCoroutine()
         {
             hitIndication.SetActive(true);
             yield return new WaitForSeconds(1);
             hitIndication.SetActive(false);
         }
 
-        public void UpdateLevelInfo()
+        private void UpdateLevelInfo()
         {
             currentLevelCount++;
             curLevelInfo.text = currentLevelCount.ToString();
@@ -87,33 +92,35 @@ namespace DungeonMaster.Scripts
             manaText.text = value.ToString();
         }
 
-        public void UpdatePlayerMaxMana(int value)
+        private void UpdatePlayerMaxMana(int value)
         {
             manaSlider.maxValue += value;
         }
 
-        void UpdatePlayerHealth(int value)
+        private void UpdatePlayerHealth(int value)
         {
             healthSlider.value = value;
             healthSlider.GetComponentInChildren<TextMeshProUGUI>().text = value.ToString();
         }
 
-        void UpdatePlayerMaxHealth(int value)
+        private void UpdatePlayerMaxHealth(int value)
         {
             healthSlider.maxValue += value;
         }
 
-        void ShowPlayerDeathScreen()
+
+        public void UpdatePlayerStamina(float value)
         {
-            Time.timeScale = 0f;
+            staminaSlider.value = value;
+            staminaText.text = staminaSlider.value.ToString();
         }
 
-        public void ShowDescend()
+        private void ShowDescend()
         {
             StartCoroutine(DescendRoutine());
         }
 
-        public void ShowPlayerScore()
+        private void ShowPlayerScore()
         {
             playerScoreImage.gameObject.SetActive(true);
             for (int i = 0; i < scoresValue.Length; i++)
@@ -132,7 +139,7 @@ namespace DungeonMaster.Scripts
             Time.timeScale = 0;
         }
 
-        IEnumerator DescendRoutine()
+        private IEnumerator DescendRoutine()
         {
             SoundManager.Instance.PlayFxSound(soundCollection.DescendSound);
             descend.gameObject.SetActive(true);
@@ -140,7 +147,7 @@ namespace DungeonMaster.Scripts
             descend.gameObject.SetActive(false);
         }
 
-        void ShowWeaponInfo(Gun gun)
+       private void ShowWeaponInfo(Gun gun)
         {
             for (int i = 0; i < playerGunInfo.Length; i++)
             {
@@ -150,7 +157,12 @@ namespace DungeonMaster.Scripts
             }
         }
 
-        void OnEnable()
+        private void ShowWeaponAttributes(bool flag)
+        {
+            gunAttributes.SetActive(flag);
+        }
+
+        private void OnEnable()
         {
             Portal.NewLevel += HideBossUI;
             Portal.NewLevel += UpdateLevelInfo;
@@ -162,9 +174,11 @@ namespace DungeonMaster.Scripts
             UpgradeManager.UpgradeClosed += ShowDescend;
             PlayerDeath.PlayerDeathEvent += ShowPlayerScore;
             WeaponSwitching.WeaponSwitched += ShowWeaponInfo;
+
+            Gun.Inspect += ShowWeaponAttributes;
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             Portal.NewLevel -= HideBossUI;
             Portal.NewLevel -= UpdateLevelInfo;
@@ -176,6 +190,8 @@ namespace DungeonMaster.Scripts
             UpgradeManager.UpgradeClosed -= ShowDescend;
             PlayerDeath.PlayerDeathEvent -= ShowPlayerScore;
             WeaponSwitching.WeaponSwitched -= ShowWeaponInfo;
+
+            Gun.Inspect -= ShowWeaponAttributes;
         }
     }
 }
