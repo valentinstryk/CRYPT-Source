@@ -16,7 +16,7 @@ namespace DungeonMaster.Scripts
         private Vector3 _cameraRight;
 
         [Header("Movement")]
-        private float _stamina;
+        public float Stamina { get; private set; }
         [field: SerializeField] public float MaxStamina { get; private set; }
         public Vector3 Move { get; private set; }
         [SerializeField] private int playerSpeed;
@@ -35,7 +35,7 @@ namespace DungeonMaster.Scripts
 
         private void Awake()
         {
-            _stamina = MaxStamina;
+            Stamina = MaxStamina;
             _handler = _ => GainStamina();
         }
 
@@ -54,14 +54,14 @@ namespace DungeonMaster.Scripts
 
             _cameraForward = Camera.main.transform.forward;
             _cameraRight = Camera.main.transform.right;
-            
+
             _cameraForward.y = 0;
             _cameraRight.y = 0;
 
             _cameraForward.Normalize();
             _cameraRight.Normalize();
 
-            if (Input.GetKey(KeyCode.LeftShift) && !(_stamina <= 0) && CharacterController.velocity.magnitude > 0.1f)
+            if (Input.GetKey(KeyCode.LeftShift) && !(Stamina <= 0) && CharacterController.velocity.magnitude > 0.1f)
             {
                 Sprint();
             }
@@ -76,7 +76,7 @@ namespace DungeonMaster.Scripts
             }
 
 
-            if (isRunning && _stamina <= 0)
+            if (isRunning && Stamina <= 0)
             {
                 //SlowlyEnableTiredEffect();
                 playerSpeed = 3;
@@ -92,34 +92,34 @@ namespace DungeonMaster.Scripts
                 transform.position = new Vector3(transform.position.x, _playerStartPos, transform.position.z);
             }
 
-            GameUIManager.Instance.UpdatePlayerStamina(_stamina);
+            GameUIManager.Instance.UpdatePlayerStamina(Stamina);
         }
 
         private void FixedUpdate()
         {
             if (isRunning && CharacterController.velocity.magnitude > 0.1f)
             {
-                _stamina -= 0.8f;
+                Stamina -= 0.8f;
             }
 
 
-            if (!isRunning && _stamina <= 100 && _canRegenerateStamina)
+            if (!isRunning && Stamina <= 100 && _canRegenerateStamina)
             {
-                _stamina += staminaRegenerationSpeed;
+                Stamina += staminaRegenerationSpeed;
             }
         }
 
 
         private void Sprint()
         {
-            if (_stamina <= 0) return;
+            if (Stamina <= 0) return;
             playerSpeed = 9;
             isRunning = true;
         }
 
         private void RegenerateStamina()
         {
-            _stamina = 100f;
+            Stamina = 100f;
         }
 
         private IEnumerator RegenerationDelay()
@@ -132,7 +132,7 @@ namespace DungeonMaster.Scripts
         private void GainStamina()
         {
             if (energeticVampireEnabled)
-                _stamina += 5;
+                Stamina += 5;
         }
 
         private void EnableEnergeticVampire()
@@ -140,11 +140,13 @@ namespace DungeonMaster.Scripts
             energeticVampireEnabled = true;
         }
 
-        private void Dash()
+        private void Dash(float value)
         {
-            if (_stamina >= 20) ;
-            _stamina -= 20;
-            StartCoroutine(RegenerationDelay());
+            if (Stamina >= value)
+            {
+                Stamina -= value;
+                StartCoroutine(RegenerationDelay());
+            }
         }
 
         private void BlockMovement()

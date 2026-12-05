@@ -33,7 +33,7 @@ namespace DungeonMaster.Scripts
             PlayerCoinAmount += value;
         }
 
-        private void UpdateValue(Gun gun)
+        private void UpdateGunValue(Gun gun)
         {
             if (_isFirstCall)
             {
@@ -45,17 +45,25 @@ namespace DungeonMaster.Scripts
             UpdateUI();
         }
 
+        private void UpdatePickUpValue(PickUp pickUp)
+        {
+            PlayerCoinAmount -= pickUp.Cost;
+            UpdateUI();
+        }
+
 
         void OnEnable()
         {
             Enemy.OnEnemyDeath += UpdateCoinValue;
-            WeaponSwitching.WeaponSwitched += UpdateValue;
+            WeaponSwitching.WeaponSwitched += UpdateGunValue;
+            CheckItem.ItemPickedUp += UpdatePickUpValue;
         }
 
         void OnDisable()
         {
             Enemy.OnEnemyDeath -= UpdateCoinValue;
-            WeaponSwitching.WeaponSwitched -= UpdateValue;
+            WeaponSwitching.WeaponSwitched -= UpdateGunValue;
+            CheckItem.ItemPickedUp -= UpdatePickUpValue;
         }
     }
 }

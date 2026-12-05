@@ -1,28 +1,31 @@
 ﻿using System;
 using System.Collections;
+using JetBrains.Annotations;
 using UnityEngine;
 
 namespace DungeonMaster.Scripts
 {
     public class PlayerDash : MonoBehaviour
     {
-        private PlayerMovement player;
-
         [SerializeField] private float dashSpeed;
         [SerializeField] private float dashTime;
         [SerializeField] private bool hitImmune = false;
-        [SerializeField] private float dashCost;
-        public static event Action PlayerDashed;
+        [field: SerializeField] public float DashCost { get; private set; }
+
+        [SerializeField]
+        private PlayerController controller;
+        [CanBeNull] public static event Action<float> PlayerDashed;
 
         private void Awake()
         {
-            player = GetComponent<PlayerMovement>();
+            controller = GetComponent<PlayerController>();
         }
 
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.LeftAlt) &&
-                player.CharacterController.velocity.magnitude > 0.1f)
+                controller.Movement.CharacterController.velocity.magnitude > 0.1f &&
+                controller.Movement.Stamina > DashCost)
             {
                 SoundManager.Instance.PlayFxSound(SoundManager.Instance.SoundCollection.DashSound);
                 StartCoroutine(Dash());
@@ -32,10 +35,10 @@ namespace DungeonMaster.Scripts
         private IEnumerator Dash()
         {
             var startTime = Time.time;
-            PlayerDashed?.Invoke();
+            PlayerDashed?.Invoke(DashCost);
             while (Time.time < startTime + dashTime)
             {
-                player.CharacterController.Move(player.Move * (dashSpeed * Time.deltaTime));
+                controller.Movement.CharacterController.Move(controller.Movement.Move * (dashSpeed * Time.deltaTime));
                 yield return null;
             }
         }

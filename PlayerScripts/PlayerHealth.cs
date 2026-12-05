@@ -50,6 +50,12 @@ namespace DungeonMaster.Scripts
             isImmunity = false;
         }
 
+
+        private void SetImmunity(float value)
+        {
+            StartCoroutine(PlayerGetImmunity());
+        }
+
         private void SetImmunity()
         {
             StartCoroutine(PlayerGetImmunity());
