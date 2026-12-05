@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -115,6 +116,11 @@ namespace DungeonMaster.Scripts
 
             while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 0.80f)
             {
+                if (!CanAttack)
+                {
+                    attackSign.SetActive(false);
+                    yield break;
+                }
                 var anim = animator.GetCurrentAnimatorStateInfo(0);
                 if (anim.normalizedTime < 0.4f)
                 {
@@ -134,7 +140,6 @@ namespace DungeonMaster.Scripts
                 dashSpeed += Time.deltaTime / 0.3f;
                 animator.SetFloat("AttackSpeed", CurrentAttackSpeed);
                 Rb.MovePosition(Vector3.Lerp(_enemyStartPos, _enemyDashDistance, dashSpeed));
-                if (!CanAttack) yield break;
                 Rb.isKinematic = true;
                 Collider[] hitObj = Physics.OverlapSphere(attackPoint.position, hitRange, playerLayer);
                 foreach (var c in hitObj)

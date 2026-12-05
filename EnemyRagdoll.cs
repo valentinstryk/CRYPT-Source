@@ -9,6 +9,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private Avatar avatar;
         [SerializeField] private List<Collider> ragdollParts;
         [SerializeField] private Transform enemyAnchor;
+        [SerializeField] private Enemy enemy;
         private Rigidbody[] _rigidbodies;
         private Rigidbody _currentRigidbody;
         private Animator _animator;
@@ -16,6 +17,7 @@ namespace DungeonMaster.Scripts
 
         private void Awake()
         {
+            enemy = GetComponent<Enemy>();
             _currentRigidbody = GetComponent<Rigidbody>();
             _rigidbodies = GetComponentsInChildren<Rigidbody>();
             _animator = GetComponentInChildren<Animator>();
@@ -36,7 +38,7 @@ namespace DungeonMaster.Scripts
             }
         }
 
-       private void DisableAwakeRagdoll()
+        private void DisableAwakeRagdoll()
         {
             foreach (var r in _rigidbodies)
             {
@@ -55,6 +57,7 @@ namespace DungeonMaster.Scripts
 
         public void DisableRagdoll()
         {
+            enemy.EnableAttack(true);
             foreach (var r in _rigidbodies)
             {
                 r.isKinematic = true;
@@ -75,6 +78,7 @@ namespace DungeonMaster.Scripts
 
         public void EnableRagdoll()
         {
+            enemy.EnableAttack(false);
             foreach (var r in _rigidbodies)
             {
                 r.isKinematic = false;

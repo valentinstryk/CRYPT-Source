@@ -38,25 +38,25 @@ namespace DungeonMaster.Scripts
         {
             if (enemyScale.MaxMovementScale != upgradeCount["MovementScale"])
             {
-                _increasedMovementSpeed += 0.1f;
+                _increasedMovementSpeed += 0.15f;
                 upgradeCount["MovementScale"]++;
             }
 
             if (enemyScale.MaxAttackScale != upgradeCount["AttackScale"])
             {
-                _increasedAttackSpeed += 0.1f;
+                _increasedAttackSpeed += 0.15f;
                 upgradeCount["AttackScale"]++;
             }
 
             if (enemyScale.MaxProjectileScale != upgradeCount["ProjectileScale"])
             {
-                _increasedProjectileSpeed += 0.1f;
+                _increasedProjectileSpeed += 0.15f;
                 upgradeCount["ProjectileScale"]++;
             }
 
             if (enemyScale.MaxDashDistanceScale != upgradeCount["DashDistance"])
             {
-                _increasedDashDistance += 0.1f;
+                _increasedDashDistance += 0.15f;
                 upgradeCount["DashDistance"]++;
             }
 

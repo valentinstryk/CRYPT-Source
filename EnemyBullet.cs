@@ -16,7 +16,7 @@ namespace DungeonMaster.Scripts
             set => _enemyPool = value;
         }
 
-       private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
             if (other.GetComponent<PlayerHealth>() == true)
             {
@@ -30,7 +30,7 @@ namespace DungeonMaster.Scripts
         private IEnumerator DestroyingCoroutine()
         {
             yield return new WaitForSeconds(5f);
-            Destroy(gameObject);
+            _enemyPool.Release(this);
         }
 
         public void SetSource(Ghost ghost)

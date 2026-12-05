@@ -37,7 +37,6 @@ namespace DungeonMaster.Scripts
         {
             base.Awake();
 
-
             _projectileHolder = GameObject.FindGameObjectWithTag("EnemyBulletHolder").transform;
             _baseProjSpeed = enemyProjectileSpeed;
             _enemyBullets = new ObjectPool<EnemyBullet>(EnemyBulletCreation, OnEnemyBulletActive, OnEnemyBulletRelease,
@@ -114,7 +113,7 @@ namespace DungeonMaster.Scripts
 
         public void RangeAttack()
         {
-            if (!_readyToAttack) return;
+            //  if (!_readyToAttack) return;
             enemySource.PlayOneShot(
                 SoundManager.Instance.SoundCollection.RangeAttack[
                     Random.Range(0, SoundManager.Instance.SoundCollection.RangeAttack.Length)]);
@@ -126,8 +125,8 @@ namespace DungeonMaster.Scripts
 
         public void ResetStartImmune()
         {
-            _timerStarted = false;
-            _readyToAttack = false;
+            CanAttack = false;
+            //_readyToAttack = false;
         }
 
         #endregion
@@ -167,9 +166,10 @@ namespace DungeonMaster.Scripts
 
         private IEnumerator StartImmune()
         {
-            yield return new WaitForSeconds(0.1f);
-            _timerStarted = true;
-            _readyToAttack = true;
+            yield return new WaitForSeconds(2);
+            //_timerStarted = true;
+            //_readyToAttack = true;
+            CanAttack = true;
         }
 
         protected override void Die()

@@ -29,7 +29,7 @@ namespace DungeonMaster.Scripts
 
 
         [Header("Enemy Conditions")]
-        public bool CanAttack { get; private set; }
+        public bool CanAttack { get; protected set; }
         [field: SerializeField] public bool IsAlive { get; protected set; }
         public bool playerEnteredRoom;
         public bool isBoss;
@@ -131,6 +131,11 @@ namespace DungeonMaster.Scripts
             var randomCoinAmount = Random.Range(0, CurrentCoinDropAmount);
             OnEnemyDeath?.Invoke(randomCoinAmount);
             Instantiate(coinEffect, transform.position, transform.rotation);
+        }
+
+        public void EnableAttack(bool flag)
+        {
+            CanAttack = flag;
         }
 
 

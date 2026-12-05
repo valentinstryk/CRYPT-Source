@@ -29,12 +29,12 @@ namespace DungeonMaster.Scripts
 
         private void GetStats()
         {
+            CheckStatsMaxValue();
             int maxChoice = upgradableObjects.allUpgrades.Count - _inActiveUpgrades.Count;
-            maxChoice = Mathf.Clamp(maxChoice, 1, 3);
+            maxChoice = Mathf.Clamp(maxChoice, 0, 3);
             int integer = 0;
             _activeUpgrades.Clear();
             _activeUpgradesIndex.Clear();
-            CheckStatsMaxValue();
             {
                 while (integer != maxChoice)
                 {
