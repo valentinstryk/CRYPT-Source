@@ -26,6 +26,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private BossProjectile bossBullet;
         [field: SerializeField] public float dashDistanceJourney { get; set; }
         [field: SerializeField] public float enemyProjectileSpeed { get; set; }
+        private float _baseProjectileSpeed;
         private readonly HashSet<GameObject> _hitObjects = new HashSet<GameObject>();
 
         [Header("Attributes")]
@@ -57,6 +58,7 @@ namespace DungeonMaster.Scripts
         protected override void Awake()
         {
             base.Awake();
+            _baseProjectileSpeed = enemyProjectileSpeed;
             BossAttacking = new BossAttackingState(this, StateMachine, PlayerController);
         }
 
@@ -112,6 +114,9 @@ namespace DungeonMaster.Scripts
 
         public override void Init(IObjectPool<Enemy> pool, Vector3 position, InitParameters parameters)
         {
+            CurrentSpeed = desc.BaseSpeed * parameters.MvSpeed;
+            CurrentAttackSpeed = desc.BaseAttackSpeed * parameters.AtSpeed;
+            enemyProjectileSpeed = _baseProjectileSpeed * parameters.PrjSpeed;
         }
 
         public override void Attack()

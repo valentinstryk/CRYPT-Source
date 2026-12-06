@@ -9,7 +9,7 @@ namespace DungeonMaster.Scripts
     {
         [SerializeField] private float dashSpeed;
         [SerializeField] private float dashTime;
-        [SerializeField] private bool hitImmune = false;
+            //  [SerializeField] private bool hitImmune = false;
         [field: SerializeField] public float DashCost { get; private set; }
 
         [SerializeField]

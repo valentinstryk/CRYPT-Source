@@ -36,6 +36,7 @@ namespace DungeonMaster.Scripts
             _activeUpgrades.Clear();
             _activeUpgradesIndex.Clear();
             {
+                if (maxChoice == 0) return;
                 while (integer != maxChoice)
                 {
                     var randomValue = Random.Range(0, upgradableObjects.allUpgrades.Count);
@@ -75,6 +76,7 @@ namespace DungeonMaster.Scripts
         private void ShowUpgrades()
         {
             GetStats();
+            if (_activeUpgradesIndex.Count == 0) return;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 0;

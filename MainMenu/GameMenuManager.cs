@@ -80,6 +80,7 @@ namespace DungeonMaster.Scripts.MainMenu
 
         private void ReturnToMenu()
         {
+            Time.timeScale = 1f;
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
             SceneManager.LoadScene("MainMenu");

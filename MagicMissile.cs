@@ -10,9 +10,10 @@ namespace DungeonMaster.Scripts
             StartCoroutine(DestroyMissile());
         }
 
-       private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
             if (!other.GetComponent<EnemyRagdoll>()) return;
+            if (!other.gameObject.GetComponent<Enemy>().playerEnteredRoom) return;
             var r = other.gameObject.GetComponent<Rigidbody>();
             other.gameObject.GetComponent<EnemyRagdoll>().EnableRagdoll();
             r.AddForce(-r.linearVelocity * 500, ForceMode.Impulse);

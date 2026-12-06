@@ -70,7 +70,7 @@ namespace DungeonMaster.Scripts
                 collectionCheck, defaultCapacity, maxSize);
             _animator = GetComponentInChildren<Animator>();
 
-           // if (!isEquipped) transform.GetComponent<SwayAndBob>().enabled = false;
+            // if (!isEquipped) transform.GetComponent<SwayAndBob>().enabled = false;
         }
 
         void Start()
@@ -180,7 +180,7 @@ namespace DungeonMaster.Scripts
                     {
                         if (!_hitObj.Add(h.transform.gameObject)) continue;
                         if (!h.transform.TryGetComponent<Enemy>(out Enemy enemy) || !enemy.IsAlive) continue;
-                        enemyHit.GetDamage(CalculateDamage());
+                        enemy.GetDamage(CalculateDamage());
                     }
                 }
 

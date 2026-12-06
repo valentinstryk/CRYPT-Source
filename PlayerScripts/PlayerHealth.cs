@@ -12,6 +12,7 @@ namespace DungeonMaster.Scripts
         [SerializeField] private int maxHp = 6;
         [SerializeField] private bool isImmunity;
         [SerializeField] private float immunityDuration;
+        private bool _eventCalled = false;
 
 
         public static event Action<int> PlayerHealthChanged;
@@ -34,10 +35,12 @@ namespace DungeonMaster.Scripts
             PlayerHitSound();
             if (hp <= 0)
             {
+                if (_eventCalled) return;
                 PlayerDied?.Invoke();
+                _eventCalled = true;
             }
         }
-
+ 
         private void IncreasePlayerHealth(int value)
         {
             maxHp += value;

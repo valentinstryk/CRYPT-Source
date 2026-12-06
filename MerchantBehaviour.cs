@@ -72,7 +72,7 @@ namespace DungeonMaster.Scripts
             for (int i = 0; i < _pickUps.Count; i++)
             {
                 if (count == 2) break;
-                Instantiate(_pickUps[i], pickUpPosition[i].position, Quaternion.identity, pickUpPosition[i]);
+                Instantiate(_pickUps[i], pickUpPosition[i].position, _pickUps[i].transform.rotation, pickUpPosition[i]);
                 count++;
             }
         }
@@ -88,6 +88,7 @@ namespace DungeonMaster.Scripts
             Quaternion targetRotation = Quaternion.LookRotation(direction);
 
             Quaternion newRotation = Quaternion.RotateTowards(_rb.rotation, targetRotation, 360f * Time.deltaTime);
+            
 
             _rb.MoveRotation(newRotation);
         }

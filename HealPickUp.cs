@@ -1,4 +1,5 @@
 ﻿using TMPro;
+using UnityEngine;
 
 namespace DungeonMaster.Scripts
 {
@@ -11,6 +12,7 @@ namespace DungeonMaster.Scripts
 
         private void Start()
         {
+         
             costText.text = cost.ToString();
         }
 
@@ -18,5 +20,7 @@ namespace DungeonMaster.Scripts
         {
             BonusApplied?.Invoke(this, bonusValue);
         }
+
+       
     }
 }

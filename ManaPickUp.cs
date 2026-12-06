@@ -1,16 +1,18 @@
 ﻿using TMPro;
+using UnityEngine;
 
 namespace DungeonMaster.Scripts
 {
     public class ManaPickUp : PickUp
     {
-       private void Awake()
+        private void Awake()
         {
             costText = GetComponentInChildren<TextMeshPro>();
         }
 
         private void Start()
         {
+            
             costText.text = cost.ToString();
         }
 
@@ -18,5 +20,7 @@ namespace DungeonMaster.Scripts
         {
             BonusApplied?.Invoke(this, bonusValue);
         }
+
+     
     }
 }

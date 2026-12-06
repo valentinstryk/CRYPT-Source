@@ -76,11 +76,12 @@ namespace DungeonMaster.Scripts
             }
 
 
-            if (isRunning && Stamina <= 0)
+            if (Stamina <= 0)
             {
-                //SlowlyEnableTiredEffect();
                 playerSpeed = 3;
             }
+
+            if (Stamina >= 0 && !isRunning) playerSpeed = 5;
 
 
             Move = _cameraRight * _inputX + _cameraForward * _inputZ;
@@ -92,12 +93,13 @@ namespace DungeonMaster.Scripts
                 transform.position = new Vector3(transform.position.x, _playerStartPos, transform.position.z);
             }
 
+            Stamina = Mathf.Clamp(Stamina, 0, MaxStamina);
             GameUIManager.Instance.UpdatePlayerStamina(Stamina);
         }
 
         private void FixedUpdate()
         {
-            if (isRunning && CharacterController.velocity.magnitude > 0.1f)
+            if (isRunning && CharacterController.velocity.magnitude > 0.1f && Stamina >= 0)
             {
                 Stamina -= 0.8f;
             }
