@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class MenuManager : MonoBehaviour
 {
     #region Fields
-    
+
     [Header("MainMenu")]
     [SerializeField] private GameObject mainMenu;
     [SerializeField] private Button startButton;
@@ -17,19 +17,19 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Button controlsButton;
     [SerializeField] private Button backButton;
     [SerializeField] private GameObject settingsMenu;
-    
+
     [Header("Controls")]
     [SerializeField] private GameObject controlsMenu;
     [SerializeField] private Button backButton1;
-    
+
     [Header("Audio")]
     [SerializeField] private GameObject audioMenu;
     [SerializeField] private Button backButton2;
-    
-    
+
     #endregion
 
     #region UnityMethods
+
     void Start()
     {
         startButton.onClick.AddListener(StartGame);
@@ -41,12 +41,14 @@ public class MenuManager : MonoBehaviour
         controlsButton.onClick.AddListener(ShowControls);
 
         backButton1.onClick.AddListener(ShowSettingsAgain);
+
+        quitButton.onClick.AddListener(QuitFromGame);
     }
 
     #endregion
-    
+
     #region PrivateMethods
-    
+
     private void ShowSettings()
     {
         mainMenu.SetActive(false);
@@ -70,12 +72,17 @@ public class MenuManager : MonoBehaviour
         controlsMenu.SetActive(false);
         settingsMenu.SetActive(true);
     }
-    
+
     private void StartGame()
     {
         SceneManager.LoadScene("Game", LoadSceneMode.Single);
     }
-    
+
+
+    private void QuitFromGame()
+    {
+        Application.Quit();
+    }
+
     #endregion
-    
 }
